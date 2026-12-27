@@ -1,43 +1,9 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A Última Vela</title>
-<link rel="stylesheet" href="style.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script></head><body><header class="topbar"><a class="brand" href="index.html">ÚLTIMA VELA</a><nav class="navlinks"><a href="index.html">Início</a><a href="historia.html">Campanha</a><a href="ia.html">Mestre IA</a></nav></header><section class="hero"><div><div class="eyebrow">UM RPG DE TERROR EM PIXEL ART</div><h1>A ÚLTIMA VELA</h1><p>O sanatório está vazio. Pelo menos, é o que você tenta acreditar. Encontre pistas, sobreviva à noite e descubra quem ainda caminha pelos corredores.</p><span class="pill">Sobreviva. Descubra. Fuja.</span></div><div class="hero-art"><img class="pixel" src="assets/player.svg" alt="Sobrevivente em pixel art"><img class="pixel" src="assets/nurse.svg" alt="Enfermeira fantasma em pixel art"></div></section>
-<section class="section"><div class="section-title"><h2>Escolha sua experiência</h2></div><p>Entre em uma campanha curta, desafie sua resistência ou deixe a inteligência artificial conduzir um pesadelo que nunca será igual.</p><div class="modes"><article class="mode-card"><span class="pill">01 / rápido</span><strong>Relâmpago</strong><small>Uma fuga contra o tempo.</small><button class="primary" data-m="1">Jogar 1 minuto</button></article><article class="mode-card"><span class="pill">02 / campanha</span><strong>Sobrevivência</strong><small>Explore cinco andares do sanatório.</small><button data-m="5">Jogar campanha</button></article><article class="mode-card"><span class="pill">03 / desafio</span><strong>Maratona</strong><small>Trinta andares. Poucas chances.</small><button data-m="30">Encarar maratona</button></article></div></section>
-<section class="section"><div class="section-title"><h2>Jogue com alguém</h2></div><p class="hint">Crie uma sala e compartilhe o código com um amigo.</p>
-<div class="actions"><button id="criar">Criar sala</button><input id="cod" placeholder="Código da sala" size="8"><button id="entrar">Entrar na sala</button></div></section>
-<section class="section"><div class="section-title"><h2>O que acontece no escuro?</h2></div><div class="character-strip"><img src="assets/candle.svg" alt="Vela pixel art"><p>A chama é sua única companhia. Procure a chave, escute os corredores e não confie em todos os sons.</p></div><p id="sala" class="hint"></p><p id="status" class="game-status"></p><div id="log"><p>Escolha um modo acima para iniciar sua noite.</p></div>
-<form id="f"><input id="acao" autocomplete="off" placeholder="O que você faz?"> <button>Agir</button></form>
-<script>
-const LUGARES=["armario","cama","mesa"];
-const sorte=()=>LUGARES[Math.floor(Math.random()*3)];
-let g=null,log=[],conn=null,host=true;
-function andar(){g.chave=sorte();do g.perigo=sorte();while(g.perigo===g.chave);g.aberto=false;
- return "Andar "+g.n+" de "+g.total+". Há um armário, uma cama, uma mesa e uma porta trancada. Você pode procurar, ouvir ou abrir."}
-function comecar(total){g={n:1,total,vida:10,tem:false,fim:false,limite:total===1?Date.now()+60000:0};return andar()}
-function jogar(texto){
- const s=texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
- if(!g||g.fim)return "Escolha um modo para começar.";
- if(g.limite&&Date.now()>g.limite){g.fim=true;return "A vela apagou. O tempo acabou."}
- if(/\bnao\b/.test(s))return "Vocês hesitam.";
- if(/ouv|escut/.test(s))return "Um ruído de respiração vem de: "+g.perigo+".";
- const l=LUGARES.find(x=>s.includes(x));
- if(l){if(l===g.perigo){g.vida-=3;if(g.vida<=0){g.fim=true;return "A coisa te arrasta para o escuro. Fim."}return "Algo agarra seu braço! Você perde 3 de vida."}
-  if(l===g.chave){g.tem=true;return "Você achou a chave."}return "Só poeira."}
- if(/porta|abr/.test(s)){if(!g.tem)return "A porta está trancada.";g.tem=false;
-  if(g.n===g.total){g.fim=true;return "A porta dá para a noite. Vocês escaparam!"}
-  g.n++;g.vida=Math.min(10,g.vida+1);return andar()}
- return "Tente: ouvir, procurar na cama, na mesa ou no armário, abrir a porta."}
-const $=id=>document.getElementById(id);
-function mostrar(d){$("log").replaceChildren(...d.log.map(t=>{const p=document.createElement("p");p.textContent=t;return p}));$("status").textContent=d.status;scrollTo(0,document.body.scrollHeight)}
-function atualizar(){const d={log:log.slice(-12),status:g?"Vida "+g.vida+". Chave: "+(g.tem?"sim":"não")+(g.limite&&!g.fim?". Você tem 60 segundos!":""):""};mostrar(d);if(conn&&conn.open)conn.send(d)}
-function agir(t,quem){log.push(quem+": "+t,jogar(t));atualizar()}
-document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{if(!host){$("sala").textContent="Quem criou a sala escolhe o modo.";return}log=[comecar(+b.dataset.m)];atualizar()});
-$("f").onsubmit=e=>{e.preventDefault();const t=$("acao").value.trim().slice(0,200);if(!t)return;$("acao").value="";
- if(host)agir(t,conn?"Anfitrião":"Você");else if(conn&&conn.open)conn.send(t)};
-$("criar").onclick=()=>{const c=Math.random().toString(36).slice(2,8);const p=new Peer("vela-"+c);host=true;
- p.on("open",()=>$("sala").textContent="Código da sala: "+c+". Envie ao seu amigo.");
- p.on("connection",x=>{if(conn&&conn.open){x.close();return}conn=x;x.on("open",()=>{$("sala").textContent="Amigo conectado.";atualizar()});x.on("data",t=>agir(String(t).slice(0,200),"Amigo"))});
- p.on("error",()=>$("sala").textContent="Falha na conexão. Tente de novo.")};
-$("entrar").onclick=()=>{const p=new Peer();host=false;$("sala").textContent="Conectando...";
- p.on("open",()=>{conn=p.connect("vela-"+$("cod").value.trim().toLowerCase());conn.on("open",()=>$("sala").textContent="Conectado.");conn.on("data",mostrar)});
- p.on("error",()=>$("sala").textContent="Sala não encontrada.")};
-</script></body></html>
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d12"><title>RPG Infinito — A Última Vela</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="topbar"><a class="brand" href="index.html">RPG INFINITO</a><nav class="navlinks"><a href="index.html">Início</a><a href="ia.html">Mundo livre</a></nav></header>
+<section class="hero"><div><div class="eyebrow">SUA HISTÓRIA. SUAS REGRAS.</div><h1>O MUNDO NÃO TERMINA.</h1><p>Fantasia, ficção científica, terror, aventura, cotidiano ou um universo totalmente novo. Crie seu personagem e viva uma jornada sem prazo, sem campanha obrigatória e sem final imposto.</p><span class="pill">Uma aventura que continua enquanto você quiser.</span><p><a class="primary link-button" href="ia.html">Criar meu mundo</a></p></div><div class="hero-art"><img class="pixel hero-player" src="assets/player.svg" alt="Aventureiro pixel art"><img class="pixel hero-npc" src="assets/nurse.svg" alt="Personagem misteriosa pixel art"></div></section>
+<section class="section"><div class="section-title"><h2>Você decide o que existe</h2></div><div class="modes"><article class="mode-card"><strong>Qualquer tema</strong><small>Fantasia medieval, cyberpunk, espaço, mistério, sobrevivência, vida cotidiana e muito mais.</small></article><article class="mode-card"><strong>Sem limite de duração</strong><small>Sem contador de turnos e sem encerramento automático. O mundo evolui conforme suas escolhas.</small></article><article class="mode-card"><strong>Um mestre que acompanha</strong><small>Personagens, lugares, relações, missões e acontecimentos importantes permanecem na memória da aventura.</small></article></div></section>
+<section class="section character-strip"><img src="assets/candle.svg" alt="Cristal de energia em pixel art"><p><strong>Seu mundo, suas consequências.</strong><br>A IA narra, interpreta os personagens e reage às suas decisões. Você controla seu protagonista; o mestre controla o resto do mundo.</p></section>
+<footer class="footer">RPG INFINITO · A aventura só termina quando você decidir.</footer>
+</body></html>
