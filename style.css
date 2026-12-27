@@ -45,3 +45,24 @@ textarea{resize:vertical;min-height:48px;line-height:1.5}
 #form button:disabled{opacity:.55;cursor:wait}
 .setup .actions{margin:14px 0}
 @media(max-width:650px){#form{flex-direction:column}.hero-player{width:100px!important}.hero-npc{width:115px!important}.compact-hero{min-height:unset}}
+
+
+/* Cenário vivo e sprites próprios por personagem */
+.world-stage{overflow:hidden;border:1px solid #42565a;border-radius:15px;background:#101a22;margin:16px 0 14px;box-shadow:0 14px 35px #0005}
+.scene-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 15px;background:#101a22;border-bottom:1px solid #34464d}
+.scene-heading span,.party-title{font:9px 'Press Start 2P',monospace;letter-spacing:.5px;color:var(--mint)}
+.scene-heading strong{color:#f0d9a6;font-size:14px}
+.scene-art{height:190px;background-size:cover;background-position:center;image-rendering:pixelated;position:relative;transition:background-image .3s ease}
+.scene-art:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#08101888,transparent 65%)}
+.party-panel{padding:13px 14px 15px;background:linear-gradient(120deg,#121f27,#0c151c)}
+.party-title{margin-bottom:12px}
+.party-sprites{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px}
+.sprite-card{flex:0 0 94px;min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;padding:8px 6px;border:1px solid #30434c;border-radius:10px;background:#17252d;text-align:center}
+.sprite-card.is-hero{border-color:#b98a4c;background:#29271f}
+.sprite-card img{width:48px;height:68px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 5px 3px #0008)}
+.sprite-card strong{font-size:11px;color:#f0d9a6;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sprite-card small{font-size:9px;line-height:1.3;color:#9caaa9;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.world-stage[data-scene="cyber"] .scene-heading{background:#1a1630}
+.world-stage[data-scene="space"] .scene-heading{background:#10182d}
+.world-stage[data-scene="horror"] .scene-heading{background:#201d28}
+@media(max-width:650px){.scene-art{height:145px}.sprite-card{flex-basis:84px;min-height:110px}.sprite-card img{height:62px}}
