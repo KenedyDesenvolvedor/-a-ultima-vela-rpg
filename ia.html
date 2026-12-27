@@ -1,0 +1,54 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A Última Vela: história livre</title>
+<style>body{max-width:640px;margin:auto;padding:16px;background:#101a19;color:#d5ddd6;font:18px/1.6 Georgia,serif}input,button,select{font:inherit;padding:8px;margin:0 4px 8px 0;background:#172523;color:#d5ddd6;border:1px solid #30433f}p{white-space:pre-wrap}#acao{width:65%}h1{font-size:2.4em;margin:.3em 0;color:#e3b04b}#log p{border-bottom:1px solid #30433f;padding-bottom:12px}#status{position:sticky;top:0;background:#101a19;padding:6px 0}button{cursor:pointer}button:disabled{opacity:.5}</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script></head><body>
+<h1>História livre</h1><p>A IA roda no aparelho de quem cria a história. Na primeira vez ela é baixada (cerca de 1 a 2 GB, use Wi-Fi). Escreva o que quiser. A primeira frase cria o cenário.</p>
+<select id="modelo"><option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">IA leve</option><option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">IA melhor (computador forte)</option></select><select id="total"><option value="5">Rápida</option><option value="25" selected>Média</option><option value="100">Longa</option></select><button id="novo">Nova história</button>
+<div><button id="criar">Criar sala</button><input id="cod" placeholder="Código" size="8"><button id="entrar">Entrar</button></div>
+<p id="sala"></p><p id="status"></p><div id="log"></div>
+<form id="f"><input id="acao" maxlength="500" autocomplete="off" placeholder="Escreva qualquer coisa"> <button>Enviar</button></form>
+<button id="seguir">Ver o que acontece</button><button id="voltar">Continuar história salva</button>
+<script>
+const $=id=>document.getElementById(id);
+let e,log,motor=null,carregado="",conn=null,host=true,ocupado=false,aviso="";
+const REGRAS="Você é o mestre de um RPG de terror psicológico. Responda sempre em português do Brasil, em 2ª pessoa, com 2 a 4 frases, sem gore extremo nem conteúdo sexual. Aceite qualquer coisa que o jogador escrever e transforme em parte da história, com consequência. Siga o resultado do dado e a fase indicada. Nunca fale de regras ou dados. Não decida o que o jogador faz. Termine com algo novo acontecendo. Use detalhes de som, cheiro e luz, frases curtas, e não repita cenas. Exemplo de tom: O rádio liga sozinho. Uma voz de criança repete o seu nome, cada vez mais perto da porta.";
+async function carregar(){
+ const m=$("modelo").value;if(motor&&carregado===m)return;
+ if(!navigator.gpu)throw new Error("Este navegador não tem WebGPU. Tente o Chrome ou o Edge atualizado num computador.");
+ const lib=await import("https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm");
+ motor=await lib.CreateMLCEngine(m,{initProgressCallback:p=>{aviso="Baixando a IA: "+Math.round(p.progress*100)+"%";atualizar()}});carregado=m}
+function novo(){e={total:+$("total").value,turno:0,vida:10,sanidade:10,inicio:"",marcos:[],recentes:[],fim:false};log=[];aviso=""}
+function mostrar(d){$("log").replaceChildren(...d.log.map(t=>{const p=document.createElement("p");p.textContent=t;return p}));$("status").textContent=d.status;scrollTo(0,document.body.scrollHeight)}
+function atualizar(){const d={log:log.slice(-20),status:"Vida "+e.vida+". Sanidade "+e.sanidade+". "+"Jogada "+e.turno+" de "+e.total+". "+aviso};mostrar(d);if(conn&&conn.open)conn.send(d)}
+async function agir(t,quem){
+ if(ocupado||e.fim){if(quem==="Amigo"&&conn)conn.send({log:log.slice(-20),status:e.fim?"A história acabou.":"Aguarde o mestre e envie de novo."});return false}
+ ocupado=true;const atual=e;let ok=false;
+ try{await carregar();aviso="A vela treme...";atualizar();
+  const dado=1+Math.floor(Math.random()*20),turno=e.turno+1,final=turno>=e.total;
+  const resultado=dado<8?"falha, algo dá errado":dado<15?"sucesso com um custo":"sucesso";
+  const fase=final?"desfecho: encerre a história agora":turno<e.total*.3?"apresentação do mistério":turno<e.total*.7?"descobertas e tensão":"perigo crescente";
+  const msgs=[{role:"system",content:REGRAS+(e.inicio?" Premissa da história: "+e.inicio:"")+(e.marcos.length?" O jogador já fez: "+e.marcos.join("; "):"")},...e.recentes,{role:"user",content:t+"\n[dado: "+resultado+"; fase: "+fase+"]"}];
+  const partes=await motor.chat.completions.create({messages:msgs,stream:true,temperature:.85,top_p:.9,presence_penalty:.4,frequency_penalty:.5,max_tokens:220});
+  let r="";for await(const p of partes){r+=p.choices[0]?.delta?.content||"";mostrar({log:[...log.slice(-20),quem+": "+t,r],status:"O mestre narra..."})}
+  if(!r.trim())throw new Error("A IA não respondeu. Envie de novo.");
+  if(atual===e){e.turno=turno;e.inicio=e.inicio||t.slice(0,500);
+   if(turno>1&&dado<8)e.vida--;if(turno>1&&dado<4)e.sanidade--;
+   e.recentes=[...e.recentes,{role:"user",content:t},{role:"assistant",content:r}].slice(-10);
+   e.marcos=[...e.marcos,t.slice(0,80)].slice(-20);
+   e.fim=final||e.vida<1||e.sanidade<1;aviso="";ok=true;try{localStorage.setItem("vela-ia",JSON.stringify({e,log}))}catch(x){}}}
+ catch(x){aviso="Erro: "+x.message}
+ ocupado=false;atualizar();return ok}
+$("novo").onclick=()=>{if(!host)return;novo();atualizar()};
+$("f").onsubmit=async ev=>{ev.preventDefault();const t=$("acao").value.trim();if(!t)return;
+ if(!host){if(conn&&conn.open){conn.send(t);$("acao").value=""}return}
+ if(await agir(t,conn?"Anfitrião":"Você"))$("acao").value=""};
+$("criar").onclick=()=>{const c=Math.random().toString(36).slice(2,8),p=new Peer("vela-ia-"+c);host=true;
+ p.on("open",()=>$("sala").textContent="Código da sala: "+c);
+ p.on("connection",x=>{if(conn&&conn.open){x.close();return}conn=x;x.on("open",()=>{$("sala").textContent="Amigo conectado.";atualizar()});x.on("data",t=>agir(String(t).slice(0,500),"Amigo"))});
+ p.on("error",()=>$("sala").textContent="Falha na conexão.")};
+$("entrar").onclick=()=>{const p=new Peer();host=false;$("sala").textContent="Conectando...";
+ p.on("open",()=>{conn=p.connect("vela-ia-"+$("cod").value.trim().toLowerCase());conn.on("open",()=>$("sala").textContent="Conectado.");conn.on("data",mostrar)});
+ p.on("error",()=>$("sala").textContent="Sala não encontrada.")};
+$("seguir").onclick=()=>{if(!e.inicio)return;const t="Espero e observo.";if(host)agir(t,"Você");else if(conn&&conn.open)conn.send(t)};
+$("voltar").onclick=()=>{if(!host||ocupado)return;try{const d=JSON.parse(localStorage.getItem("vela-ia"));if(d){e=d.e;log=d.log;aviso="";atualizar();return}}catch(x){}$("sala").textContent="Não há história salva."};
+novo();
+</script></body></html>
