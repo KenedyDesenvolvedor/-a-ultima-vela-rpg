@@ -30,7 +30,7 @@ REGRAS FUNDAMENTAIS:
 7. Crie oportunidades e ganchos sem transformar tudo em combate. Permita exploração, conversa, investigação, criação, comércio, descanso, construção e viagens.
 8. Seja justo: sucesso e fracasso dependem da ação, capacidades, contexto e risco. Não invente vitória automática. Explique consequências com clareza.
 9. Responda normalmente com 2 a 5 parágrafos curtos. Termine com uma situação aberta, não com uma lista obrigatória de opções.
-10. Se faltar informação, faça uma pergunta objetiva ou estabeleça um detalhe razoável e consistente.`;
+10. Se faltar informação, faça uma pergunta objetiva ou estabeleça um detalhe razoável e consistente.\n11. Personagens recorrentes precisam de identidade visual estável: ao introduzir um NPC importante, defina nome, aparência física, roupa, cores marcantes, papel e personalidade. Reutilize esses detalhes em cenas futuras e nunca troque a aparência sem uma mudança narrada.`;
 function freshGame(theme,world,hero,goal){
  return {theme,world,hero,goal:goal||"",mode:"livre",pace:"equilibrado",turn:0,created:new Date().toISOString(),summary:"A aventura acabou de começar.",facts:[],inventory:[],quests:[],npcs:[],places:[],lastScene:"",ended:false,history:[]};
 }
@@ -99,7 +99,7 @@ async function loadEngine(){
 }
 function makeContext(){
  const g=game;
- return "FICHA PERSISTENTE DO MUNDO (trate como cânone):\nTema: "+g.theme+"\nDescrição do mundo: "+g.world+"\nProtagonista: "+g.hero+"\nResumo consolidado: "+g.summary+"\nFatos confirmados: "+g.facts.slice(-35).join(" | ")+"\nInventário: "+g.inventory.join(", ")+"\nMissões e objetivos: "+g.quests.join(" | ")+"\nNPCs e relações: "+g.npcs.join(" | ")+"\nLugares conhecidos: "+g.places.join(" | ")+"\nÚltima cena: "+g.lastScene+"\nTurno atual: "+g.turn+"\nLembre-se: esta história não tem limite de duração nem final automático.";
+ return "FICHA PERSISTENTE DO MUNDO (trate como cânone):\nTema: "+g.theme+"\nDescrição do mundo: "+g.world+"\nProtagonista: "+g.hero+"\nResumo consolidado: "+g.summary+"\nFatos confirmados: "+g.facts.slice(-35).join(" | ")+"\nInventário: "+g.inventory.join(", ")+"\nMissões e objetivos: "+g.quests.join(" | ")+"\nNPCs e relações: "+JSON.stringify(g.npcs)+"\nLugares conhecidos: "+g.places.join(" | ")+"\nÚltima cena: "+g.lastScene+"\nTurno atual: "+g.turn+"\nLembre-se: esta história não tem limite de duração nem final automático.";
 }
 async function askMaster(action){
  if(busy||!game||game.ended)return;
