@@ -1,54 +1,77 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A Última Vela: história livre</title>
-<link rel="stylesheet" href="style.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script></head><body><header class="topbar"><a class="brand" href="index.html">ÚLTIMA VELA</a><nav class="navlinks"><a href="index.html">Início</a><a href="historia.html">Campanha</a><a href="ia.html">Mestre IA</a></nav></header><section class="hero"><div><div class="eyebrow">UM RPG DE TERROR EM PIXEL ART</div><h1>A ÚLTIMA VELA</h1><p>O sanatório está vazio. Pelo menos, é o que você tenta acreditar. Encontre pistas, sobreviva à noite e descubra quem ainda caminha pelos corredores.</p><span class="pill">Sobreviva. Descubra. Fuja.</span></div><div class="hero-art"><img class="pixel" src="assets/player.svg" alt="Sobrevivente em pixel art"><img class="pixel" src="assets/nurse.svg" alt="Enfermeira fantasma em pixel art"></div></section>
-<section class="section"><div class="section-title"><h2>O mestre está esperando</h2></div><div class="character-strip"><img src="assets/candle.svg" alt="Vela em pixel art"><p>Crie um pesadelo do zero. A IA narra as consequências e adapta o mundo às suas decisões. A primeira carga do modelo pode levar algum tempo e exige conexão Wi-Fi.</p></div><p class="hint">A IA roda no dispositivo de quem cria a história, usando WebGPU. Modelos maiores exigem aparelhos mais potentes.</p>
-<select id="modelo"><option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">IA leve</option><option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">IA melhor (computador forte)</option></select><select id="total"><option value="5">Rápida</option><option value="25" selected>Média</option><option value="100">Longa</option></select><button id="novo" class="primary">Nova história</button>
-<div><button id="criar">Criar sala</button><input id="cod" placeholder="Código" size="8"><button id="entrar">Entrar</button></div>
-<p id="sala" class="hint"></p><p id="status" class="game-status"></p><div id="log"><p>Escolha o modelo e comece uma nova história. O primeiro passo é seu.</p></div>
-<form id="f"><input id="acao" maxlength="500" autocomplete="off" placeholder="Escreva qualquer coisa"> <button>Enviar</button></form>
-<div class="actions"><button id="seguir">Observar em silêncio</button><button id="voltar">Continuar história salva</button><a href="index.html">Voltar ao início</a></div></section><footer class="footer">A ÚLTIMA VELA · Histórias que não se repetem.</footer>
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d12"><title>Mestre IA — RPG Infinito</title><link rel="stylesheet" href="style.css"></head><body>
+<header class="topbar"><a class="brand" href="index.html">RPG INFINITO</a><nav class="navlinks"><a href="index.html">Início</a><a href="ia.html">Mundo livre</a></nav></header>
+<section class="hero compact-hero"><div><div class="eyebrow">MESTRE DE RPG COM IA</div><h1>SUA PRÓPRIA SAGA</h1><p>Defina o universo ou deixe o mestre surpreender você. Não existe missão final nem limite artificial de turnos.</p></div><div class="hero-art"><img class="pixel hero-player" src="assets/player.svg" alt="Aventureiro"><img class="pixel hero-npc" src="assets/nurse.svg" alt="Personagem do mundo"></div></section>
+<section class="section setup">
+<div class="section-title"><h2>Configure sua aventura</h2></div>
+<label for="tema">Tema ou gênero</label><select id="tema"><option>Fantasia medieval</option><option>Ficção científica espacial</option><option>Cyberpunk</option><option>Terror e mistério</option><option>Sobrevivência pós-apocalíptica</option><option>Aventura e exploração</option><option>Vida cotidiana e drama</option><option>Mitologia e fantasia urbana</option><option>Mundo original (descreva abaixo)</option></select>
+<label for="mundo">Como é seu mundo? <span class="hint">(opcional)</span></label><textarea id="mundo" rows="2" placeholder="Ex.: um arquipélago onde as ilhas flutuam e memórias podem ser comercializadas..."></textarea>
+<label for="personagem">Seu personagem</label><input id="personagem" maxlength="100" placeholder="Nome, aparência, profissão, habilidades...">
+<label for="modelo">Modelo de IA</label><select id="modelo"><option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">IA leve — indicada para celulares compatíveis</option><option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">IA mais capaz — exige aparelho potente</option></select>
+<div class="actions"><button id="novo" class="primary">Criar nova aventura</button><button id="voltar">Continuar aventura salva</button><button id="exportar">Exportar história</button><button id="parar">Encerrar por agora</button></div>
+<p id="status" class="game-status">Configure sua aventura e comece. O progresso é salvo neste dispositivo.</p>
+<div id="log" aria-live="polite"><p>O mestre aguarda sua primeira decisão.</p></div>
+<form id="form"><textarea id="acao" rows="2" maxlength="1200" placeholder="Descreva sua ação, fale com alguém ou faça uma pergunta ao mestre..." required></textarea><button id="enviar">Enviar ação</button></form>
+<p class="hint">A IA é executada no navegador usando WebGPU. A primeira inicialização baixa o modelo e pode levar alguns minutos. O progresso fica salvo localmente neste navegador.</p>
+</section><footer class="footer">A aventura continua enquanto você quiser.</footer>
 <script>
 const $=id=>document.getElementById(id);
-let e,log,motor=null,carregado="",conn=null,host=true,ocupado=false,aviso="";
-const REGRAS="Você é o mestre de um RPG de terror psicológico. Responda sempre em português do Brasil, em 2ª pessoa, com 2 a 4 frases, sem gore extremo nem conteúdo sexual. Aceite qualquer coisa que o jogador escrever e transforme em parte da história, com consequência. Siga o resultado do dado e a fase indicada. Nunca fale de regras ou dados. Não decida o que o jogador faz. Termine com algo novo acontecendo. Use detalhes de som, cheiro e luz, frases curtas, e não repita cenas. Exemplo de tom: O rádio liga sozinho. Uma voz de criança repete o seu nome, cada vez mais perto da porta.";
-async function carregar(){
- const m=$("modelo").value;if(motor&&carregado===m)return;
- if(!navigator.gpu)throw new Error("Este navegador não tem WebGPU. Tente o Chrome ou o Edge atualizado num computador.");
+let engine=null,loadedModel="",game=null,log=[],busy=false;
+const SAVE_KEY="rpg-infinito-save-v2";
+const BASE_RULES=`Você é um mestre de RPG experiente, criativo, coerente e imparcial. Narre em português brasileiro, em segunda pessoa, com prosa envolvente e concreta. O jogador tem liberdade total: aceite ações inesperadas e resolva-as de modo plausível dentro do mundo, sem obrigar a seguir opções prontas.
+REGRAS FUNDAMENTAIS:
+1. A aventura é INFINITA. Nunca encerre, conclua, finalize ou force um clímax por número de turnos, passagem de tempo ou decisão sua. Não existe limite de jogadas, campanha fechada ou missão final. Só pare se o jogador pedir explicitamente para encerrar.
+2. Nunca controle as decisões, falas ou pensamentos do protagonista. Narre apenas o mundo, NPCs e consequências.
+3. Mantenha continuidade rigorosa: nomes, aparência, locais, inventário, ferimentos, recursos, promessas, relações, objetivos e consequências já estabelecidas não podem mudar sem motivo.
+4. NPCs têm personalidade, memória, objetivos próprios e podem agir fora de cena. Não faça todos os personagens concordarem com o jogador.
+5. O mundo continua vivo: eventos, clima, economia, facções, perigos e oportunidades mudam com o tempo e com as ações.
+6. Não repita descrições, não ofereça sempre a mesma estrutura de escolhas. Mostre detalhes sensoriais e diálogos naturais.
+7. Crie oportunidades e ganchos sem transformar tudo em combate. Permita exploração, conversa, investigação, criação, comércio, descanso, construção e viagens.
+8. Seja justo: sucesso e fracasso dependem da ação, capacidades, contexto e risco. Não invente vitória automática. Explique consequências com clareza.
+9. Responda normalmente com 2 a 5 parágrafos curtos. Termine com uma situação aberta, não com uma lista obrigatória de opções.
+10. Se faltar informação, faça uma pergunta objetiva ou estabeleça um detalhe razoável e consistente.`;
+function freshGame(theme,world,hero){
+ return {theme,world,hero,turn:0,created:new Date().toISOString(),summary:"A aventura acabou de começar.",facts:[],inventory:[],quests:[],npcs:[],places:[],lastScene:"",ended:false,history:[]};
+}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({game,log}));}catch(e){setStatus("Não foi possível salvar. O armazenamento do navegador pode estar cheio.");}}
+function setStatus(extra=""){const g=game;if(!g){ $("status").textContent=extra;return;} $("status").textContent=(g.theme+" · "+(g.hero||"Protagonista livre")+" · Dia/turno "+g.turn+" · Aventura em andamento. "+extra);}
+function addLine(text,cls=""){const p=document.createElement("p");p.textContent=text;p.className=cls;$("log").append(p);$("log").scrollTop=$("log").scrollHeight;}
+function redraw(){ $("log").replaceChildren();for(const item of log.slice(-80))addLine(item.text,item.cls);setStatus(); }
+async function loadEngine(){
+ const model=$("modelo").value;if(engine&&loadedModel===model)return;
+ if(!navigator.gpu)throw new Error("Este navegador não oferece WebGPU. Atualize o Chrome ou Edge em um aparelho compatível.");
  const lib=await import("https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm");
- motor=await lib.CreateMLCEngine(m,{initProgressCallback:p=>{aviso="Baixando a IA: "+Math.round(p.progress*100)+"%";atualizar()}});carregado=m}
-function novo(){e={total:+$("total").value,turno:0,vida:10,sanidade:10,inicio:"",marcos:[],recentes:[],fim:false};log=[];aviso=""}
-function mostrar(d){$("log").replaceChildren(...d.log.map(t=>{const p=document.createElement("p");p.textContent=t;return p}));$("status").textContent=d.status;scrollTo(0,document.body.scrollHeight)}
-function atualizar(){const d={log:log.slice(-20),status:"Vida "+e.vida+". Sanidade "+e.sanidade+". "+"Jogada "+e.turno+" de "+e.total+". "+aviso};mostrar(d);if(conn&&conn.open)conn.send(d)}
-async function agir(t,quem){
- if(ocupado||e.fim){if(quem==="Amigo"&&conn)conn.send({log:log.slice(-20),status:e.fim?"A história acabou.":"Aguarde o mestre e envie de novo."});return false}
- ocupado=true;const atual=e;let ok=false;
- try{await carregar();aviso="A vela treme...";atualizar();
-  const dado=1+Math.floor(Math.random()*20),turno=e.turno+1,final=turno>=e.total;
-  const resultado=dado<8?"falha, algo dá errado":dado<15?"sucesso com um custo":"sucesso";
-  const fase=final?"desfecho: encerre a história agora":turno<e.total*.3?"apresentação do mistério":turno<e.total*.7?"descobertas e tensão":"perigo crescente";
-  const msgs=[{role:"system",content:REGRAS+(e.inicio?" Premissa da história: "+e.inicio:"")+(e.marcos.length?" O jogador já fez: "+e.marcos.join("; "):"")},...e.recentes,{role:"user",content:t+"\n[dado: "+resultado+"; fase: "+fase+"]"}];
-  const partes=await motor.chat.completions.create({messages:msgs,stream:true,temperature:.85,top_p:.9,presence_penalty:.4,frequency_penalty:.5,max_tokens:220});
-  let r="";for await(const p of partes){r+=p.choices[0]?.delta?.content||"";mostrar({log:[...log.slice(-20),quem+": "+t,r],status:"O mestre narra..."})}
-  if(!r.trim())throw new Error("A IA não respondeu. Envie de novo.");
-  if(atual===e){e.turno=turno;e.inicio=e.inicio||t.slice(0,500);
-   if(turno>1&&dado<8)e.vida--;if(turno>1&&dado<4)e.sanidade--;
-   e.recentes=[...e.recentes,{role:"user",content:t},{role:"assistant",content:r}].slice(-10);
-   e.marcos=[...e.marcos,t.slice(0,80)].slice(-20);
-   e.fim=final||e.vida<1||e.sanidade<1;aviso="";ok=true;try{localStorage.setItem("vela-ia",JSON.stringify({e,log}))}catch(x){}}}
- catch(x){aviso="Erro: "+x.message}
- ocupado=false;atualizar();return ok}
-$("novo").onclick=()=>{if(!host)return;novo();atualizar()};
-$("f").onsubmit=async ev=>{ev.preventDefault();const t=$("acao").value.trim();if(!t)return;
- if(!host){if(conn&&conn.open){conn.send(t);$("acao").value=""}return}
- if(await agir(t,conn?"Anfitrião":"Você"))$("acao").value=""};
-$("criar").onclick=()=>{const c=Math.random().toString(36).slice(2,8),p=new Peer("vela-ia-"+c);host=true;
- p.on("open",()=>$("sala").textContent="Código da sala: "+c);
- p.on("connection",x=>{if(conn&&conn.open){x.close();return}conn=x;x.on("open",()=>{$("sala").textContent="Amigo conectado.";atualizar()});x.on("data",t=>agir(String(t).slice(0,500),"Amigo"))});
- p.on("error",()=>$("sala").textContent="Falha na conexão.")};
-$("entrar").onclick=()=>{const p=new Peer();host=false;$("sala").textContent="Conectando...";
- p.on("open",()=>{conn=p.connect("vela-ia-"+$("cod").value.trim().toLowerCase());conn.on("open",()=>$("sala").textContent="Conectado.");conn.on("data",mostrar)});
- p.on("error",()=>$("sala").textContent="Sala não encontrada.")};
-$("seguir").onclick=()=>{if(!e.inicio)return;const t="Espero e observo.";if(host)agir(t,"Você");else if(conn&&conn.open)conn.send(t)};
-$("voltar").onclick=()=>{if(!host||ocupado)return;try{const d=JSON.parse(localStorage.getItem("vela-ia"));if(d){e=d.e;log=d.log;aviso="";atualizar();return}}catch(x){}$("sala").textContent="Não há história salva."};
-novo();
+ engine=await lib.CreateMLCEngine(model,{initProgressCallback:p=>setStatus("Preparando IA: "+Math.round((p.progress||0)*100)+"%")});loadedModel=model;
+}
+function makeContext(){
+ const g=game;
+ return "FICHA PERSISTENTE DO MUNDO (trate como cânone):\nTema: "+g.theme+"\nDescrição do mundo: "+g.world+"\nProtagonista: "+g.hero+"\nResumo consolidado: "+g.summary+"\nFatos confirmados: "+g.facts.slice(-35).join(" | ")+"\nInventário: "+g.inventory.join(", ")+"\nMissões e objetivos: "+g.quests.join(" | ")+"\nNPCs e relações: "+g.npcs.join(" | ")+"\nLugares conhecidos: "+g.places.join(" | ")+"\nÚltima cena: "+g.lastScene+"\nTurno atual: "+g.turn+"\nLembre-se: esta história não tem limite de duração nem final automático.";
+}
+async function askMaster(action){
+ if(busy||!game||game.ended)return;
+ busy=true;$("enviar").disabled=true;const g=game;const userLine={text:"Você: "+action,cls:"eu"};log.push(userLine);addLine(userLine.text,"eu");setStatus("O mestre está pensando...");
+ try{
+  await loadEngine();
+  const messages=[{role:"system",content:BASE_RULES+"\n\n"+makeContext()},...g.history.slice(-12),{role:"user",content:action}];
+  const stream=await engine.chat.completions.create({messages,temperature:.82,top_p:.92,presence_penalty:.35,frequency_penalty:.35,max_tokens:420});
+  let answer="";const p=document.createElement("p");p.textContent="";$("log").append(p);
+  for await(const part of stream){answer+=part.choices?.[0]?.delta?.content||"";p.textContent=answer;$("log").scrollTop=$("log").scrollHeight;}
+  answer=answer.trim();if(!answer)throw new Error("O mestre não conseguiu responder. Tente novamente.");
+  g.turn++;g.lastScene=answer;g.history.push({role:"user",content:action},{role:"assistant",content:answer});g.history=g.history.slice(-16);
+  // O modelo é instruído a manter a ficha. A cada poucas ações, pede uma atualização compacta e estruturada.
+  if(g.turn%5===0)await updateMemory(g);
+  log.push({text:"Mestre: "+answer,cls:"mestre"});save();setStatus("Aventura salva automaticamente.");
+ }catch(err){setStatus("Falha na IA: "+err.message);log.push({text:"Sistema: "+err.message,cls:"system"});}
+ finally{busy=false;$("enviar").disabled=false;$("acao").focus();}
+}
+async function updateMemory(g){
+ const prompt="Atualize a memória persistente desta campanha com base no histórico. Retorne apenas JSON válido com as chaves summary (resumo em até 1200 caracteres), facts (array de fatos permanentes), inventory (array), quests (array), npcs (array com nomes, personalidade e relação), places (array). Preserve tudo que ainda for válido, remova apenas fatos comprovadamente superados. Não encerre a história.\nFicha atual: "+JSON.stringify({summary:g.summary,facts:g.facts,inventory:g.inventory,quests:g.quests,npcs:g.npcs,places:g.places})+"\nHistórico recente: "+JSON.stringify(g.history.slice(-10));
+ try{const r=await engine.chat.completions.create({messages:[{role:"system",content:"Você é um arquivista de continuidade de RPG. Responda somente JSON válido."},{role:"user",content:prompt}],temperature:.2,max_tokens:700});const raw=r.choices?.[0]?.message?.content||"";const match=raw.match(/\{[\s\S]*\}/);if(!match)return;const data=JSON.parse(match[0]);for(const k of ["summary","facts","inventory","quests","npcs","places"])if(data[k]!==undefined)g[k]=data[k];}catch(e){/* A aventura continua mesmo se a compactação falhar. */}
+}
+$("novo").onclick=()=>{if(busy)return;game=freshGame($("tema").value,$("mundo").value.trim(),$("personagem").value.trim());log=[];$("log").replaceChildren();save();redraw();askMaster("Apresente este mundo de forma marcante, introduza meu personagem sem decidir minhas ações e coloque uma situação interessante diante de mim. Não inicie nem encerre uma missão obrigatória.");};
+$("form").onsubmit=e=>{e.preventDefault();const action=$("acao").value.trim();if(!action||!game||game.ended)return;$("acao").value="";askMaster(action);};
+$("voltar").onclick=()=>{try{const saved=JSON.parse(localStorage.getItem(SAVE_KEY));if(!saved?.game)throw new Error();game=saved.game;log=saved.log||[];game.ended=false;redraw();addLine("Sistema: aventura restaurada. O mundo continua de onde você parou.","system");}catch(e){setStatus("Nenhuma aventura salva neste dispositivo.");}};
+$("exportar").onclick=()=>{if(!game){setStatus("Comece ou carregue uma aventura primeiro.");return;}const blob=new Blob([JSON.stringify({game,log},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="minha-aventura-rpg.json";a.click();URL.revokeObjectURL(url);};
+$("parar").onclick=()=>{if(!game)return;game.ended=true;save();setStatus("Aventura pausada. Seu progresso está salvo; use Continuar aventura salva quando quiser voltar.");};
+try{const saved=JSON.parse(localStorage.getItem(SAVE_KEY));if(saved?.game){game=saved.game;log=saved.log||[];redraw();}}catch(e){}
 </script></body></html>
