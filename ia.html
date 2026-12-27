@@ -7,8 +7,8 @@
 <label for="tema">Tema ou gênero</label><select id="tema"><option>Fantasia medieval</option><option>Ficção científica espacial</option><option>Cyberpunk</option><option>Terror e mistério</option><option>Sobrevivência pós-apocalíptica</option><option>Aventura e exploração</option><option>Vida cotidiana e drama</option><option>Mitologia e fantasia urbana</option><option>Mundo original (descreva abaixo)</option></select>
 <label for="mundo">Como é seu mundo? <span class="hint">(opcional)</span></label><textarea id="mundo" rows="2" placeholder="Ex.: um arquipélago onde as ilhas flutuam e memórias podem ser comercializadas..."></textarea>
 <label for="personagem">Seu personagem</label><input id="personagem" maxlength="100" placeholder="Nome, aparência, profissão, habilidades...">
-<label for="modelo">Modelo de IA</label><select id="modelo"><option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">IA leve — indicada para celulares compatíveis</option><option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">IA mais capaz — exige aparelho potente</option></select>
-<div class="actions"><button id="novo" class="primary">Criar nova aventura</button><button id="voltar">Continuar aventura salva</button><button id="exportar">Exportar história</button><button id="parar">Encerrar por agora</button></div>
+<label for="rumo">Rumo ou objetivo da aventura</label><textarea id="rumo" rows="2" maxlength="900" placeholder="Ex.: explorar o continente, formar uma guilda e descobrir a origem da praga..."></textarea><label for="estilo">Estilo de jogo atual</label><select id="estilo"><option value="livre">Livre</option><option value="exploracao">Exploração</option><option value="dialogo">Diálogos e relações</option><option value="investigacao">Investigação</option><option value="combate">Combate tático</option><option value="sobrevivencia">Sobrevivência</option><option value="construcao">Construção e administração</option><option value="estrategia">Estratégia e facções</option></select><label for="ritmo">Ritmo</label><select id="ritmo"><option value="equilibrado">Equilibrado</option><option value="calmo">Calmo e detalhado</option><option value="dinamico">Dinâmico</option><option value="desafiador">Desafiador</option></select><label for="modelo">Modelo de IA</label><select id="modelo"><option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">IA leve — indicada para celulares compatíveis</option><option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">IA mais capaz — exige aparelho potente</option></select>
+<div class="actions"><button id="novo" class="primary">Criar nova aventura</button><button id="voltar">Continuar aventura salva</button><button id="exportar">Exportar aventura</button><button id="importar">Importar aventura</button><input id="arquivo" type="file" accept=".json,application/json" hidden><button id="parar">Encerrar por agora</button></div>
 <p id="status" class="game-status">Configure sua aventura e comece. O progresso é salvo neste dispositivo.</p>
 <div id="log" aria-live="polite"><p>O mestre aguarda sua primeira decisão.</p></div>
 <form id="form"><textarea id="acao" rows="2" maxlength="1200" placeholder="Descreva sua ação, fale com alguém ou faça uma pergunta ao mestre..." required></textarea><button id="enviar">Enviar ação</button></form>
@@ -17,8 +17,9 @@
 <script>
 const $=id=>document.getElementById(id);
 let engine=null,loadedModel="",game=null,log=[],busy=false;
-const SAVE_KEY="rpg-infinito-save-v2";
-const BASE_RULES=`Você é um mestre de RPG experiente, criativo, coerente e imparcial. Narre em português brasileiro, em segunda pessoa, com prosa envolvente e concreta. O jogador tem liberdade total: aceite ações inesperadas e resolva-as de modo plausível dentro do mundo, sem obrigar a seguir opções prontas.
+const SAVE_KEY="rpg-infinito-save-v3";
+const MODE_GUIDE={livre:"Siga a iniciativa do jogador e misture estilos.",exploracao:"Priorize descoberta, rotas, ambientes e segredos.",dialogo:"Priorize conversas, relações, reputação e conflitos sociais.",investigacao:"Use pistas e dedução; não entregue soluções sem investigação.",combate:"Descreva posições, riscos e consequências táticas.",sobrevivencia:"Considere recursos, abrigo, clima e perigos.",construcao:"Permita coletar, projetar, construir e administrar.",estrategia:"Trabalhe com planos, facções, aliados e território."};
+const BASE_RULES=`Você é o mestre de um RPG aberto e persistente. O jogador pode explorar, conversar, investigar, lutar, negociar, viajar, criar, administrar, descansar, fugir, construir ou inventar ações. Nunca limite ações a opções prontas. RUMO: respeite o objetivo do jogador e faça a história avançar nessa direção por oportunidades e obstáculos orgânicos; não substitua seu objetivo por uma trama sua. Transforme objetivos amplos em etapas possíveis, sem torná-las obrigatórias.
 REGRAS FUNDAMENTAIS:
 1. A aventura é INFINITA. Nunca encerre, conclua, finalize ou force um clímax por número de turnos, passagem de tempo ou decisão sua. Não existe limite de jogadas, campanha fechada ou missão final. Só pare se o jogador pedir explicitamente para encerrar.
 2. Nunca controle as decisões, falas ou pensamentos do protagonista. Narre apenas o mundo, NPCs e consequências.
@@ -30,8 +31,8 @@ REGRAS FUNDAMENTAIS:
 8. Seja justo: sucesso e fracasso dependem da ação, capacidades, contexto e risco. Não invente vitória automática. Explique consequências com clareza.
 9. Responda normalmente com 2 a 5 parágrafos curtos. Termine com uma situação aberta, não com uma lista obrigatória de opções.
 10. Se faltar informação, faça uma pergunta objetiva ou estabeleça um detalhe razoável e consistente.`;
-function freshGame(theme,world,hero){
- return {theme,world,hero,turn:0,created:new Date().toISOString(),summary:"A aventura acabou de começar.",facts:[],inventory:[],quests:[],npcs:[],places:[],lastScene:"",ended:false,history:[]};
+function freshGame(theme,world,hero,goal){
+ return {theme,world,hero,goal:goal||"",mode:"livre",pace:"equilibrado",turn:0,created:new Date().toISOString(),summary:"A aventura acabou de começar.",facts:[],inventory:[],quests:[],npcs:[],places:[],lastScene:"",ended:false,history:[]};
 }
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({game,log}));}catch(e){setStatus("Não foi possível salvar. O armazenamento do navegador pode estar cheio.");}}
 function setStatus(extra=""){const g=game;if(!g){ $("status").textContent=extra;return;} $("status").textContent=(g.theme+" · "+(g.hero||"Protagonista livre")+" · Dia/turno "+g.turn+" · Aventura em andamento. "+extra);}
@@ -52,14 +53,14 @@ async function askMaster(action){
  busy=true;$("enviar").disabled=true;const g=game;const userLine={text:"Você: "+action,cls:"eu"};log.push(userLine);addLine(userLine.text,"eu");setStatus("O mestre está pensando...");
  try{
   await loadEngine();
-  const messages=[{role:"system",content:BASE_RULES+"\n\n"+makeContext()},...g.history.slice(-12),{role:"user",content:action}];
+  const messages=[{role:"system",content:BASE_RULES+"\n\n"+makeContext()},...g.history.slice(-18),{role:"user",content:"Estilo desta jogada: "+(MODE_GUIDE[g.mode]||MODE_GUIDE.livre)+". Ritmo: "+g.pace+". Ação: "+action}];
   const stream=await engine.chat.completions.create({messages,temperature:.82,top_p:.92,presence_penalty:.35,frequency_penalty:.35,max_tokens:420});
   let answer="";const p=document.createElement("p");p.textContent="";$("log").append(p);
   for await(const part of stream){answer+=part.choices?.[0]?.delta?.content||"";p.textContent=answer;$("log").scrollTop=$("log").scrollHeight;}
   answer=answer.trim();if(!answer)throw new Error("O mestre não conseguiu responder. Tente novamente.");
-  g.turn++;g.lastScene=answer;g.history.push({role:"user",content:action},{role:"assistant",content:answer});g.history=g.history.slice(-16);
+  g.turn++;g.lastScene=answer;g.history.push({role:"user",content:action},{role:"assistant",content:answer});g.history=g.history.slice(-20);
   // O modelo é instruído a manter a ficha. A cada poucas ações, pede uma atualização compacta e estruturada.
-  if(g.turn%5===0)await updateMemory(g);
+  if(g.turn%3===0)await updateMemory(g);
   log.push({text:"Mestre: "+answer,cls:"mestre"});save();setStatus("Aventura salva automaticamente.");
  }catch(err){setStatus("Falha na IA: "+err.message);log.push({text:"Sistema: "+err.message,cls:"system"});}
  finally{busy=false;$("enviar").disabled=false;$("acao").focus();}
@@ -68,10 +69,12 @@ async function updateMemory(g){
  const prompt="Atualize a memória persistente desta campanha com base no histórico. Retorne apenas JSON válido com as chaves summary (resumo em até 1200 caracteres), facts (array de fatos permanentes), inventory (array), quests (array), npcs (array com nomes, personalidade e relação), places (array). Preserve tudo que ainda for válido, remova apenas fatos comprovadamente superados. Não encerre a história.\nFicha atual: "+JSON.stringify({summary:g.summary,facts:g.facts,inventory:g.inventory,quests:g.quests,npcs:g.npcs,places:g.places})+"\nHistórico recente: "+JSON.stringify(g.history.slice(-10));
  try{const r=await engine.chat.completions.create({messages:[{role:"system",content:"Você é um arquivista de continuidade de RPG. Responda somente JSON válido."},{role:"user",content:prompt}],temperature:.2,max_tokens:700});const raw=r.choices?.[0]?.message?.content||"";const match=raw.match(/\{[\s\S]*\}/);if(!match)return;const data=JSON.parse(match[0]);for(const k of ["summary","facts","inventory","quests","npcs","places"])if(data[k]!==undefined)g[k]=data[k];}catch(e){/* A aventura continua mesmo se a compactação falhar. */}
 }
-$("novo").onclick=()=>{if(busy)return;game=freshGame($("tema").value,$("mundo").value.trim(),$("personagem").value.trim());log=[];$("log").replaceChildren();save();redraw();askMaster("Apresente este mundo de forma marcante, introduza meu personagem sem decidir minhas ações e coloque uma situação interessante diante de mim. Não inicie nem encerre uma missão obrigatória.");};
+$("novo").onclick=()=>{if(busy)return;game=freshGame($("tema").value,$("mundo").value.trim(),$("personagem").value.trim(),$("rumo").value.trim());game.mode=$("estilo").value;game.pace=$("ritmo").value;log=[];$("log").replaceChildren();save();redraw();askMaster("Apresente este mundo de forma marcante, introduza meu personagem sem decidir minhas ações e coloque uma situação interessante diante de mim. Não inicie nem encerre uma missão obrigatória.");};
 $("form").onsubmit=e=>{e.preventDefault();const action=$("acao").value.trim();if(!action||!game||game.ended)return;$("acao").value="";askMaster(action);};
 $("voltar").onclick=()=>{try{const saved=JSON.parse(localStorage.getItem(SAVE_KEY));if(!saved?.game)throw new Error();game=saved.game;log=saved.log||[];game.ended=false;redraw();addLine("Sistema: aventura restaurada. O mundo continua de onde você parou.","system");}catch(e){setStatus("Nenhuma aventura salva neste dispositivo.");}};
 $("exportar").onclick=()=>{if(!game){setStatus("Comece ou carregue uma aventura primeiro.");return;}const blob=new Blob([JSON.stringify({game,log},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="minha-aventura-rpg.json";a.click();URL.revokeObjectURL(url);};
+$("rumo").addEventListener("change",()=>{if(game){game.goal=$("rumo").value.trim();save();}});$("estilo").addEventListener("change",()=>{if(game){game.mode=$("estilo").value;save();}});$("ritmo").addEventListener("change",()=>{if(game){game.pace=$("ritmo").value;save();}});
+$("importar").onclick=()=>$("arquivo").click();$("arquivo").onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());const g=data.game||data;if(!g||!Array.isArray(g.history))throw new Error("Arquivo de aventura inválido.");game={...freshGame(g.theme||"Mundo importado",g.world||"",g.hero||"",g.goal||""),...g,ended:false};log=data.log||[];save();redraw();addLine("Sistema: aventura importada e pronta para continuar.","system");}catch(err){setStatus("Erro ao importar: "+err.message);}finally{$("arquivo").value="";}};
 $("parar").onclick=()=>{if(!game)return;game.ended=true;save();setStatus("Aventura pausada. Seu progresso está salvo; use Continuar aventura salva quando quiser voltar.");};
-try{const saved=JSON.parse(localStorage.getItem(SAVE_KEY));if(saved?.game){game=saved.game;log=saved.log||[];redraw();}}catch(e){}
+try{const saved=JSON.parse(localStorage.getItem(SAVE_KEY));if(saved?.game){game=saved.game;log=saved.log||[];redraw();$("rumo").value=game.goal||"";$("estilo").value=game.mode||"livre";$("ritmo").value=game.pace||"equilibrado";}}catch(e){}
 </script></body></html>
