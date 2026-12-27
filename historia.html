@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A Última Vela</title>
-<style>body{max-width:640px;margin:auto;padding:16px;background:#101a19;color:#d5ddd6;font:18px/1.6 Georgia,serif}.eu{color:#e3b04b}form{display:flex;gap:8px}input,button{font:inherit;padding:10px;background:#172523;color:inherit;border:1px solid #30433f}input{flex:1;min-width:0}</style></head><body>
-<h1>A Última Vela</h1><div id="status"></div><div id="log"></div>
+<style>body{max-width:640px;margin:auto;padding:16px;background:#101a19;color:#d5ddd6;font:18px/1.6 Georgia,serif}.eu{color:#e3b04b}form{display:flex;gap:8px}input,button{font:inherit;padding:10px;background:#172523;color:inherit;border:1px solid #30433f}input{flex:1;min-width:0}</style></head><body><header class="topbar"><a class="brand" href="index.html">ÚLTIMA VELA</a><nav class="navlinks"><a href="index.html">Início</a><a href="historia.html">Campanha</a><a href="ia.html">Mestre IA</a></nav></header><section class="hero"><div><div class="eyebrow">UM RPG DE TERROR EM PIXEL ART</div><h1>A ÚLTIMA VELA</h1><p>O sanatório está vazio. Pelo menos, é o que você tenta acreditar. Encontre pistas, sobreviva à noite e descubra quem ainda caminha pelos corredores.</p><span class="pill">Sobreviva. Descubra. Fuja.</span></div><div class="hero-art"><img class="pixel" src="assets/player.svg" alt="Sobrevivente em pixel art"><img class="pixel" src="assets/nurse.svg" alt="Enfermeira fantasma em pixel art"></div></section>
+<section class="section"><div class="section-title"><h2>Campanha: O sanatório</h2></div><div class="character-strip"><img src="assets/nurse.svg" alt="Enfermeira em pixel art"><p>Uma presença percorre os corredores. Cada escolha pode revelar uma pista — ou custar sua sanidade.</p></div><div id="status" class="game-status"></div><div id="log"></div>
 <form id="form"><input id="acao" placeholder="O que você faz? (ou: ajuda)" autocomplete="off" maxlength="200"><button>Agir</button></form>
 <button id="novo">Recomeçar</button>
 <script>
