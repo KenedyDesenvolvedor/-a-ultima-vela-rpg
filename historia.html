@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Última Vela</title>
+<style>body{max-width:640px;margin:auto;padding:16px;background:#101a19;color:#d5ddd6;font:18px/1.6 Georgia,serif}.eu{color:#e3b04b}form{display:flex;gap:8px}input,button{font:inherit;padding:10px;background:#172523;color:inherit;border:1px solid #30433f}input{flex:1;min-width:0}</style></head><body>
+<h1>A Última Vela</h1><div id="status"></div><div id="log"></div>
+<form id="form"><input id="acao" placeholder="O que você faz? (ou: ajuda)" autocomplete="off" maxlength="200"><button>Agir</button></form>
+<button id="novo">Recomeçar</button>
+<script>
+const SALAS={
+saguao:"Você está no saguão do sanatório. Há uma porta de saída trancada, uma escada que sobe e um corredor de onde vem um sussurro.",
+arquivo:"No andar de cima fica o arquivo: gavetas enferrujadas e uma mesa. A escada desce ao saguão.",
+corredor:"O corredor é estreito. No fundo, uma enfermeira pálida sussurra de costas. Uma chave brilha no cinto dela. O saguão ficou atrás de você."};
+const REGRAS=[
+["saguao",/(sub|escada|cima)/,{vai:"arquivo",c:"investigar"}],
+["saguao",/(corredor|sussurr|voz)/,{vai:"corredor",c:"investigar"}],
+["saguao",/(porta|sair|fug|saida)/,{se:"chave",t:"A chave gira. Você corre para a noite sem olhar para trás. FINAL: a fuga.",c:"fugir",fim:1,senao:"A porta está trancada. Falta uma chave."}],
+["arquivo",/(desc|voltar|saguao|escada)/,{vai:"saguao"}],
+["arquivo",/(gaveta|mesa|procur|examin|investig|olh|prontuario|ler|leio)/,{ganha:"prontuário",t:"Você acha um prontuário: a enfermeira Lúcia morreu trancada aqui, esperando alguém dizer que o turno acabou.",c:"investigar",san:-1}],
+["corredor",/(voltar|saguao|fug|corr[ea])/,{vai:"saguao",c:"fugir"}],
+["corredor",/(turno|lucia|convers|fal|diz|digo)/,{se:"prontuário",t:"Você diz que o turno acabou. Lúcia sorri e desaparece, e todas as portas se abrem. FINAL: o descanso.",c:"investigar",fim:1,senao:"Ela se vira sem rosto. Você não sabe o que dizer.",sanSenao:-3}],
+["corredor",/(pegar|pego|roub|chave)/,{risco:8,ganha:"chave",t:"Seus dedos soltam a chave do cinto sem que ela note.",c:"fugir",falha:"Ela agarra seu pulso. A pele queima.",dano:-3}],
+["corredor",/(atac|bat|chut|enfrent|lut|queim|empurr)/,{risco:15,ganha:"chave",t:"A chama a faz recuar e a chave cai na sua mão.",c:"confrontar",falha:"Ela grita dentro da sua cabeça.",dano:-4}]];
+const limpar=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const novo=()=>({sala:"saguao",vida:10,san:10,inv:["vela"],c:{investigar:0,fugir:0,confrontar:0},fim:false});
+function jogar(e,texto,dado){
+ const s=limpar(texto);
+ if(e.fim)return "A história acabou. Toque em Recomeçar.";
+ if(/\bnao\b/.test(s))return "Você hesita. A vela diminui. Diga o que quer fazer.";
+ if(/ajuda/.test(s))return "Escreva ações simples: subir, examinar a mesa, seguir o sussurro, pegar a chave, falar, abrir a porta.";
+ const r=REGRAS.find(([sala,p])=>sala===e.sala&&new RegExp("\\b"+p.source).test(s));
+ if(!r)return /(olh|onde|examin)/.test(s)?SALAS[e.sala]:"Nada acontece. Tente outra ação ou escreva ajuda.";
+ const f=r[2];let msg;
+ if(f.se&&!e.inv.includes(f.se)){msg=f.senao;e.san+=f.sanSenao||0}
+ else if(f.vai){e.sala=f.vai;msg=SALAS[f.vai]}
+ else if(f.ganha&&e.inv.includes(f.ganha))return "Você já pegou o que havia aqui.";
+ else if(f.risco&&dado<f.risco){msg=f.falha+" (dado "+dado+")";e.vida+=f.dano}
+ else{msg=f.t;if(f.ganha)e.inv.push(f.ganha);e.san+=f.san||0;e.fim=!!f.fim}
+ if(f.c)e.c[f.c]++;
+ e.vida=Math.max(0,e.vida);e.san=Math.max(0,e.san);
+ if(!e.fim&&(!e.vida||!e.san)){e.fim=true;msg+=" A vela se apaga. FINAL: você agora faz parte do sanatório."}
+ return msg;
+}
+if(typeof document!=="undefined"){
+ const $=id=>document.getElementById(id);let e;
+ const linha=(t,cl)=>{const p=document.createElement("p");p.textContent=t;p.className=cl||"";$("log").append(p);p.scrollIntoView()};
+ const painel=()=>$("status").textContent="Vida "+e.vida+". Sanidade "+e.san+". Inventário: "+e.inv.join(", ");
+ const inicio=()=>{e=novo();$("log").replaceChildren();linha(SALAS.saguao);painel()};
+ $("form").onsubmit=ev=>{ev.preventDefault();const a=$("acao").value.trim();if(!a)return;linha("> "+a,"eu");linha(jogar(e,a,1+Math.floor(Math.random()*20)));$("acao").value="";painel()};
+ $("novo").onclick=inicio;inicio();
+}
+</script></body></html>
