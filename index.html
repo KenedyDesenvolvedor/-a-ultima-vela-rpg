@@ -1,0 +1,44 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A Última Vela</title>
+<style>body{max-width:640px;margin:auto;padding:16px;background:#101a19;color:#d5ddd6;font:18px/1.6 Georgia,serif}input,button,a{font:inherit;padding:8px;background:#172523;color:#d5ddd6;border:1px solid #30433f}button,a{margin:0 4px 8px 0;display:inline-block}#acao{width:65%}</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script></head><body>
+<h1>A Última Vela</h1>
+<p><a href="ia.html">História livre com IA (escreva qualquer coisa)</a></p>
+<div><button data-m="1">Relâmpago (1 min)</button><button data-m="5">Curta (5 andares)</button><button data-m="30">Maratona (30 andares)</button><a href="historia.html">História</a></div>
+<div><button id="criar">Criar sala com amigo</button><input id="cod" placeholder="Código" size="8"><button id="entrar">Entrar</button></div>
+<p id="sala"></p><p id="status"></p><div id="log"></div>
+<form id="f"><input id="acao" autocomplete="off" placeholder="O que você faz?"> <button>Agir</button></form>
+<script>
+const LUGARES=["armario","cama","mesa"];
+const sorte=()=>LUGARES[Math.floor(Math.random()*3)];
+let g=null,log=[],conn=null,host=true;
+function andar(){g.chave=sorte();do g.perigo=sorte();while(g.perigo===g.chave);g.aberto=false;
+ return "Andar "+g.n+" de "+g.total+". Há um armário, uma cama, uma mesa e uma porta trancada. Você pode procurar, ouvir ou abrir."}
+function comecar(total){g={n:1,total,vida:10,tem:false,fim:false,limite:total===1?Date.now()+60000:0};return andar()}
+function jogar(texto){
+ const s=texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ if(!g||g.fim)return "Escolha um modo para começar.";
+ if(g.limite&&Date.now()>g.limite){g.fim=true;return "A vela apagou. O tempo acabou."}
+ if(/\bnao\b/.test(s))return "Vocês hesitam.";
+ if(/ouv|escut/.test(s))return "Um ruído de respiração vem de: "+g.perigo+".";
+ const l=LUGARES.find(x=>s.includes(x));
+ if(l){if(l===g.perigo){g.vida-=3;if(g.vida<=0){g.fim=true;return "A coisa te arrasta para o escuro. Fim."}return "Algo agarra seu braço! Você perde 3 de vida."}
+  if(l===g.chave){g.tem=true;return "Você achou a chave."}return "Só poeira."}
+ if(/porta|abr/.test(s)){if(!g.tem)return "A porta está trancada.";g.tem=false;
+  if(g.n===g.total){g.fim=true;return "A porta dá para a noite. Vocês escaparam!"}
+  g.n++;g.vida=Math.min(10,g.vida+1);return andar()}
+ return "Tente: ouvir, procurar na cama, na mesa ou no armário, abrir a porta."}
+const $=id=>document.getElementById(id);
+function mostrar(d){$("log").replaceChildren(...d.log.map(t=>{const p=document.createElement("p");p.textContent=t;return p}));$("status").textContent=d.status;scrollTo(0,document.body.scrollHeight)}
+function atualizar(){const d={log:log.slice(-12),status:g?"Vida "+g.vida+". Chave: "+(g.tem?"sim":"não")+(g.limite&&!g.fim?". Você tem 60 segundos!":""):""};mostrar(d);if(conn&&conn.open)conn.send(d)}
+function agir(t,quem){log.push(quem+": "+t,jogar(t));atualizar()}
+document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{if(!host){$("sala").textContent="Quem criou a sala escolhe o modo.";return}log=[comecar(+b.dataset.m)];atualizar()});
+$("f").onsubmit=e=>{e.preventDefault();const t=$("acao").value.trim().slice(0,200);if(!t)return;$("acao").value="";
+ if(host)agir(t,conn?"Anfitrião":"Você");else if(conn&&conn.open)conn.send(t)};
+$("criar").onclick=()=>{const c=Math.random().toString(36).slice(2,8);const p=new Peer("vela-"+c);host=true;
+ p.on("open",()=>$("sala").textContent="Código da sala: "+c+". Envie ao seu amigo.");
+ p.on("connection",x=>{if(conn&&conn.open){x.close();return}conn=x;x.on("open",()=>{$("sala").textContent="Amigo conectado.";atualizar()});x.on("data",t=>agir(String(t).slice(0,200),"Amigo"))});
+ p.on("error",()=>$("sala").textContent="Falha na conexão. Tente de novo.")};
+$("entrar").onclick=()=>{const p=new Peer();host=false;$("sala").textContent="Conectando...";
+ p.on("open",()=>{conn=p.connect("vela-"+$("cod").value.trim().toLowerCase());conn.on("open",()=>$("sala").textContent="Conectado.");conn.on("data",mostrar)});
+ p.on("error",()=>$("sala").textContent="Sala não encontrada.")};
+</script></body></html>
