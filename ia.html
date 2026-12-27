@@ -93,7 +93,16 @@ function updateVisuals(sceneText){
 function redraw(){ $("log").replaceChildren();for(const item of log.slice(-80))addLine(item.text,item.cls);setStatus(); }
 async function loadEngine(){
  const model=$("modelo").value;if(engine&&loadedModel===model)return;
- if(!navigator.gpu)throw new Error("Este navegador não oferece WebGPU. Atualize o Chrome ou Edge em um aparelho compatível.");
+ if(!navigator.gpu)throw new Error("Este navegador não oferece WebGPU. Abra o jogo na versão mais recente do Google Chrome ou Microsoft Edge em um aparelho compatível.");
+ // Verifica o limite real do adaptador antes de carregar o WebLLM.
+ // O runtime atual precisa de 32 KiB por grupo de computação; alguns navegadores expõem apenas 16 KiB.
+ const adapter=await navigator.gpu.requestAdapter();
+ if(!adapter)throw new Error("Não foi possível acessar a GPU deste aparelho. Atualize o navegador e habilite a aceleração gráfica.");
+ const storageLimit=adapter.limits?.maxComputeWorkgroupStorageSize||0;
+ if(storageLimit<32768){
+  const browser=/Firefox|FxiOS/i.test(navigator.userAgent)?"O Firefox pode apresentar esse limite no WebGPU.":"O navegador ou o driver gráfico deste aparelho disponibiliza apenas "+Math.round(storageLimit/1024)+" KiB, mas a IA local precisa de 32 KiB.";
+  throw new Error(browser+" Abra este jogo no Google Chrome atualizado (ou Edge atualizado) e tente novamente. Se o erro continuar, atualize o Android e o driver gráfico ou use um computador compatível. Seu progresso salvo não será apagado.");
+ }
  const lib=await import("https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm");
  engine=await lib.CreateMLCEngine(model,{initProgressCallback:p=>setStatus("Preparando IA: "+Math.round((p.progress||0)*100)+"%")});loadedModel=model;
 }
