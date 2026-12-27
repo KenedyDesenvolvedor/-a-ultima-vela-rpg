@@ -28,3 +28,20 @@ body{letter-spacing:.01em}
 .character-strip{min-height:112px}
 .character-strip img{flex:0 0 76px}
 .footer{padding-top:20px;border-top:1px solid var(--line)}
+
+/* RPG infinito: configuração, painel narrativo e sprites ampliados */
+label{display:block;color:var(--mint);font-size:13px;font-weight:700;margin:14px 0 6px}
+.setup>input,.setup>select,.setup>textarea{display:block;width:100%;margin:0 0 10px}
+textarea{resize:vertical;min-height:48px;line-height:1.5}
+.link-button{display:inline-block;padding:12px 18px;border-radius:8px;color:#fff3d7;font-weight:800;border:1px solid #c18c4a}
+.link-button:hover{color:#fff;background:#916638}
+.compact-hero{min-height:190px}
+.hero-player{width:min(42%,170px)!important;max-height:220px!important}
+.hero-npc{width:min(46%,190px)!important;max-height:230px!important}
+#log p.mestre{border-left-color:var(--mint);background:#142923}
+#log p.system{border-left-color:var(--gold);color:#e7c98e;font-size:13px}
+#form{align-items:stretch}
+#form textarea{flex:1;min-width:0;border-radius:8px;border:1px solid #3b5059;background:#101a21;color:var(--text);padding:12px 14px;font:inherit}
+#form button:disabled{opacity:.55;cursor:wait}
+.setup .actions{margin:14px 0}
+@media(max-width:650px){#form{flex-direction:column}.hero-player{width:100px!important}.hero-npc{width:115px!important}.compact-hero{min-height:unset}}
