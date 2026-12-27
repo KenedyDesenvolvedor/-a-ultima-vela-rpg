@@ -6,10 +6,11 @@ O jogo usa uma função serverless em `/api/chat`. A chave nunca é enviada ao n
 
 1. Crie uma chave em https://openrouter.ai/settings/keys.
 2. Defina um limite de gastos baixo para essa chave no painel OpenRouter.
-3. Abra o projeto Vercel **a-ultima-vela-rpg-site** → Settings → Environment Variables.
-4. Crie `OPENROUTER_API_KEY` com a chave gerada. Marque Production (e Preview se quiser testar previews).
-5. Opcional: crie `OPENROUTER_MODEL`. O padrão é `openrouter/auto`; pode informar um identificador de modelo disponível no catálogo OpenRouter.
-6. Salve a variável e faça um novo deployment de produção pela integração GitHub–Vercel quando estiver pronta. Não coloque a chave em arquivos, commits, HTML ou mensagens públicas.
+3. No projeto Vercel **a-ultima-vela-rpg-site**, cadastre a variável **`OPENROUTER_API_KEY`** com a chave gerada e marque Production. Marque Preview também se quiser testar versões de prévia.
+4. Opcional: crie `OPENROUTER_MODEL`. O padrão é `openrouter/auto`; pode informar um identificador de modelo disponível no catálogo OpenRouter.
+5. Salve a variável. Uma nova implantação de produção precisa ser iniciada para que a função receba a configuração.
+
+**Importante:** o backend lê exatamente `OPENROUTER_API_KEY`. Uma variável chamada `API_KEY_GAME` ou `API_KEY` não será reconhecida por esta versão do código.
 
 ## Observações
 
