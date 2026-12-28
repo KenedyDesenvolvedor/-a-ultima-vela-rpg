@@ -61,7 +61,8 @@ export default async function handler(req, res) {
   }
 
   try {
-    const upstream = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    const model = process.env.OPENROUTER_MODEL || "openrouter/auto";
+    const request = (selectedModel, reasoning, maxTokens) => fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${apiKey}`,
@@ -70,17 +71,37 @@ export default async function handler(req, res) {
         "X-OpenRouter-Title": "A Ultima Vela - RPG Infinito"
       },
       body: JSON.stringify({
-        model: process.env.OPENROUTER_MODEL || "openrouter/auto",
+        model: selectedModel,
         messages: cleanMessages,
         temperature: Number.isFinite(body.temperature) ? Math.min(1.2, Math.max(0, body.temperature)) : 0.82,
-        reasoning: { effort: "low", exclude: true },
-        max_tokens: Number.isFinite(body.max_tokens) ? Math.min(4000, Math.max(300, body.max_tokens)) : 2400,
+        reasoning,
+        max_tokens: maxTokens,
         stream: false
       }),
       signal: AbortSignal.timeout(55_000)
     });
 
-    const payload = await upstream.json().catch(() => ({}));
+    let upstream = await request(
+      model,
+      { effort: "low", exclude: true },
+      Number.isFinite(body.max_tokens) ? Math.min(4000, Math.max(300, body.max_tokens)) : 3000
+    );
+    let payload = await upstream.json().catch(() => ({}));
+
+    // Alguns modelos gastam todo o orçamento em raciocínio e não entregam narrativa.
+    // Nesse caso, tenta uma única vez um modelo alternativo de resposta textual.
+    const firstChoice = payload?.choices?.[0];
+    const firstMessage = firstChoice?.message || {};
+    const firstText = typeof firstMessage.content === "string" ? firstMessage.content.trim() : "";
+    if (upstream.ok && firstChoice?.finish_reason === "length" && !firstText && model !== "openai/gpt-4o-mini") {
+      console.warn("Model exhausted tokens without text; retrying with fallback.", {
+        model: payload?.model || model,
+        completionTokens: payload?.usage?.completion_tokens ?? null,
+        reasoningTokens: payload?.usage?.completion_tokens_details?.reasoning_tokens ?? null
+      });
+      upstream = await request("openai/gpt-4o-mini", { effort: "none", exclude: true }, 3000);
+      payload = await upstream.json().catch(() => ({}));
+    }
     if (!upstream.ok) {
       const detail = payload?.error?.message || "O provedor recusou a solicitação.";
       console.error("OpenRouter error:", upstream.status, detail);
