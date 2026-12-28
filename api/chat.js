@@ -99,7 +99,7 @@ export default async function handler(req, res) {
         completionTokens: payload?.usage?.completion_tokens ?? null,
         reasoningTokens: payload?.usage?.completion_tokens_details?.reasoning_tokens ?? null
       });
-      upstream = await request("openai/gpt-4o-mini", { effort: "none", exclude: true }, 3000);
+      upstream = await request("openai/gpt-4o-mini", undefined, 3000);
       payload = await upstream.json().catch(() => ({}));
     }
     if (!upstream.ok) {
