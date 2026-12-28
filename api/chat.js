@@ -73,7 +73,7 @@ export default async function handler(req, res) {
         model: process.env.OPENROUTER_MODEL || "openrouter/auto",
         messages: cleanMessages,
         temperature: Number.isFinite(body.temperature) ? Math.min(1.2, Math.max(0, body.temperature)) : 0.82,
-        max_tokens: Number.isFinite(body.max_tokens) ? Math.min(1200, Math.max(100, body.max_tokens)) : 850,
+        max_tokens: Number.isFinite(body.max_tokens) ? Math.min(2400, Math.max(200, body.max_tokens)) : 1600,
         stream: false
       }),
       signal: AbortSignal.timeout(55_000)
