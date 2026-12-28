@@ -95,7 +95,7 @@ async function callAI(messages,options={}){
  const response=await fetch("/api/chat",{
   method:"POST",
   headers:{"Content-Type":"application/json"},
-  body:JSON.stringify({messages,temperature:options.temperature??0.82,max_tokens:options.max_tokens??700})
+  body:JSON.stringify({messages,temperature:options.temperature??0.82,max_tokens:options.max_tokens??1400})
  });
  let data={};try{data=await response.json();}catch(e){}
  if(!response.ok)throw new Error(data.error||"O serviço de IA está indisponível (HTTP "+response.status+").");
@@ -112,7 +112,7 @@ async function askMaster(action){
  busy=true;$("enviar").disabled=true;const g=game;const userLine={text:"Você: "+action,cls:"eu"};log.push(userLine);addLine(userLine.text,"eu");setStatus("O mestre está pensando...");
  try{
   const messages=[{role:"system",content:BASE_RULES+"\\n\\n"+makeContext()},...g.history.slice(-18),{role:"user",content:"Estilo desta jogada: "+(MODE_GUIDE[g.mode]||MODE_GUIDE.livre)+". Ritmo: "+g.pace+". Ação: "+action}];
-  const answer=await callAI(messages,{temperature:.82,max_tokens:850});
+  const answer=await callAI(messages,{temperature:.82,max_tokens:1800});
   g.turn++;g.lastScene=answer;g.history.push({role:"user",content:action},{role:"assistant",content:answer});g.history=g.history.slice(-20);updateVisuals(answer);
   addLine(answer,"mestre");
   if(g.turn%3===0){await updateMemory(g);updateVisuals(answer);}
@@ -122,7 +122,7 @@ async function askMaster(action){
 }
 async function updateMemory(g){
  const prompt="Atualize a memória canônica desta aventura. Inclua o rumo do jogador e o estado atual em summary. Retorne apenas JSON válido com as chaves summary (até 1500 caracteres), facts (array de fatos permanentes), inventory (array), quests (array), npcs (array de objetos com name, appearance, role, personality, relation e last_seen; preserve descrições visuais consistentes), places (array). Preserve tudo que ainda for válido, remova apenas fatos comprovadamente superados. Não encerre a história.\nFicha atual: "+JSON.stringify({summary:g.summary,facts:g.facts,inventory:g.inventory,quests:g.quests,npcs:g.npcs,places:g.places,goal:g.goal})+"\nHistórico recente: "+JSON.stringify(g.history.slice(-10));
- try{const raw=await callAI([{role:"system",content:"Você é um arquivista de continuidade de RPG. Responda somente JSON válido."},{role:"user",content:prompt}],{temperature:.2,max_tokens:900});const match=raw.match(/\{[\s\S]*\}/);if(!match)return;const data=JSON.parse(match[0]);for(const k of ["summary","facts","inventory","quests","npcs","places"])if(data[k]!==undefined)g[k]=data[k];}catch(e){/* A aventura continua mesmo se a compactação falhar. */}
+ try{const raw=await callAI([{role:"system",content:"Você é um arquivista de continuidade de RPG. Responda somente JSON válido."},{role:"user",content:prompt}],{temperature:.2,max_tokens:1200});const match=raw.match(/\{[\s\S]*\}/);if(!match)return;const data=JSON.parse(match[0]);for(const k of ["summary","facts","inventory","quests","npcs","places"])if(data[k]!==undefined)g[k]=data[k];}catch(e){/* A aventura continua mesmo se a compactação falhar. */}
 }
 $("novo").onclick=()=>{if(busy)return;game=freshGame($("tema").value,$("mundo").value.trim(),$("personagem").value.trim(),$("rumo").value.trim());game.mode=$("estilo").value;game.pace=$("ritmo").value;log=[];$("log").replaceChildren();updateVisuals("inicio "+game.theme+" "+game.world);save();redraw();askMaster("Apresente este mundo de forma marcante, introduza meu personagem sem decidir minhas ações e coloque uma situação interessante diante de mim. Não inicie nem encerre uma missão obrigatória.");};
 $("form").onsubmit=e=>{e.preventDefault();const action=$("acao").value.trim();if(!action||!game||game.ended)return;$("acao").value="";askMaster(action);};
