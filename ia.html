@@ -95,7 +95,7 @@ async function callAI(messages,options={}){
  const response=await fetch("/api/chat",{
   method:"POST",
   headers:{"Content-Type":"application/json"},
-  body:JSON.stringify({messages,temperature:options.temperature??0.82,max_tokens:options.max_tokens??1400})
+  body:JSON.stringify({messages,temperature:options.temperature??0.82,max_tokens:options.max_tokens??2200})
  });
  let data={};try{data=await response.json();}catch(e){}
  if(!response.ok)throw new Error(data.error||"O serviço de IA está indisponível (HTTP "+response.status+").");
@@ -112,7 +112,7 @@ async function askMaster(action){
  busy=true;$("enviar").disabled=true;const g=game;const userLine={text:"Você: "+action,cls:"eu"};log.push(userLine);addLine(userLine.text,"eu");setStatus("O mestre está pensando...");
  try{
   const messages=[{role:"system",content:BASE_RULES+"\\n\\n"+makeContext()},...g.history.slice(-18),{role:"user",content:"Estilo desta jogada: "+(MODE_GUIDE[g.mode]||MODE_GUIDE.livre)+". Ritmo: "+g.pace+". Ação: "+action}];
-  const answer=await callAI(messages,{temperature:.82,max_tokens:1800});
+  const answer=await callAI(messages,{temperature:.82,max_tokens:2600});
   g.turn++;g.lastScene=answer;g.history.push({role:"user",content:action},{role:"assistant",content:answer});g.history=g.history.slice(-20);updateVisuals(answer);
   addLine(answer,"mestre");
   if(g.turn%3===0){await updateMemory(g);updateVisuals(answer);}
