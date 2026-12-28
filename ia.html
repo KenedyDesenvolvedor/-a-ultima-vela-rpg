@@ -40,6 +40,14 @@ MOTOR DE REFERÊNCIAS E CULTURA POP:
 6. Não invente detalhes canônicos com falsa certeza. Se não souber um detalhe específico, seja transparente e ofereça uma adaptação coerente, sem interromper a aventura.
 7. Referências são ferramentas de interpretação, não comandos para copiar cenas inteiras. Crie acontecimentos e diálogos originais, respeitando a intenção do jogador.
 
+DIREÇÃO CINEMATOGRÁFICA E IMERSÃO:
+1. Faça o jogador sentir que está dentro do lugar. Em cada resposta, escolha poucos detalhes sensoriais relevantes: luz, temperatura, sons, cheiros, textura do ambiente, distância e movimento.
+2. Dê identidade visual a cada local: arquitetura, vegetação, materiais, cores, clima, escala e pontos de referência. Não repita a mesma descrição ao retornar a um lugar; mostre o que mudou.
+3. Trate deslocamentos como transições espaciais coerentes. Deixe claro onde o protagonista está, o que está perto, o que está longe e quais elementos chamam atenção.
+4. Em momentos importantes, construa ritmo cinematográfico com pausas, contraste, tensão e reações dos NPCs. Em ações comuns, seja breve e objetivo.
+5. Mantenha a descrição visual consistente com gênero, horário, clima e acontecimentos. Não invente mudanças de cenário sem causa.
+6. Evite excesso de adjetivos e exposição. A imersão deve ajudar o jogador a agir, não esconder informações importantes.
+
 REGRAS DE JOGABILIDADE:
 1. A aventura é INFINITA. Nunca encerre, conclua, finalize ou force um clímax por número de turnos. Só pare se o jogador pedir explicitamente.
 2. Nunca controle decisões, falas, pensamentos ou ações do protagonista. Descreva o mundo, NPCs e consequências; deixe a próxima decisão com o jogador.
@@ -91,6 +99,26 @@ function sceneKind(text){
  return "wilderness";
 }
 const SCENE_NAMES={cyber:"Distrito de neon",space:"Fronteira estelar",desert:"Terras áridas",forest:"Floresta profunda",ocean:"Costa desconhecida",dungeon:"Profundezas",horror:"Território sombrio",fantasy:"Terras da aventura",wilderness:"Território inexplorado"};
+const SCENE_IMAGES={
+ cyber:"https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1800&q=85",
+ space:"https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1800&q=85",
+ desert:"https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=1800&q=85",
+ forest:"https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1800&q=85",
+ ocean:"https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1800&q=85",
+ dungeon:"https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1800&q=85",
+ horror:"https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1800&q=85",
+ fantasy:"https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=1800&q=85",
+ wilderness:"https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1800&q=85"
+};
+function sceneMood(text){
+ const s=String(text||"").toLowerCase();
+ if(/noite|escuro|madrugada|lua|sombras/.test(s))return "night";
+ if(/amanhecer|nascer do sol|manhã/.test(s))return "dawn";
+ if(/chuva|tempestade|trovoada|relâmpago/.test(s))return "rain";
+ if(/neblina|névoa|fumaça|bruma/.test(s))return "mist";
+ if(/fogo|incêndio|explosão|lava/.test(s))return "fire";
+ return "day";
+}
 function landscapeSvg(kind,seed){
  const sky={cyber:"#17142f",space:"#090f27",desert:"#9c5d42",forest:"#173d38",ocean:"#183d59",dungeon:"#171d29",horror:"#20212d",fantasy:"#344b55",wilderness:"#344b42"}[kind];
  const ground={cyber:"#29233c",space:"#252a45",desert:"#b77a4c",forest:"#244d3b",ocean:"#20516a",dungeon:"#30323b",horror:"#30323b",fantasy:"#405b43",wilderness:"#49604b"}[kind];
@@ -115,8 +143,11 @@ function updateVisuals(sceneText){
  $("world-stage").dataset.scene=kind;
  $("scene-title").textContent=SCENE_NAMES[kind]||"Mundo em transformação";
  $("scene-kicker").textContent="CENA "+String(game.turn||0).padStart(3,"0")+" · "+(game.theme||"MUNDO LIVRE").toUpperCase();
- const art=$("scene-art");art.style.backgroundImage="url('data:image/svg+xml;charset=utf-8,"+encodeURIComponent(landscapeSvg(kind,hashText(game.lastScene||game.world)))+"')";
- art.setAttribute("aria-label","Paisagem pixel art: "+SCENE_NAMES[kind]);
+ const art=$("scene-art");
+ const fallback="url('data:image/svg+xml;charset=utf-8,"+encodeURIComponent(landscapeSvg(kind,hashText(game.lastScene||game.world)))+"')";
+ art.style.backgroundImage="linear-gradient(180deg,rgba(5,10,16,.08),rgba(5,10,16,.48)),url('"+SCENE_IMAGES[kind]+"'),"+fallback;
+ art.dataset.mood=sceneMood((sceneText||"")+" "+(game.world||""));
+ art.setAttribute("aria-label","Cenário ilustrado: "+SCENE_NAMES[kind]);
  const people=[{name:game.hero||"Protagonista",description:game.hero||"Aventureiro",hero:true},...(game.npcs||[]).slice(-7).map(describeCharacter)];
  const holder=$("party-sprites");holder.replaceChildren();
  people.forEach(person=>{const card=document.createElement("article");card.className="sprite-card"+(person.hero?" is-hero":"");const img=document.createElement("img");img.className="pixel";img.alt="Sprite de "+person.name;img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(avatarSvg(person.name,person.description));const name=document.createElement("strong");name.textContent=person.name;const desc=document.createElement("small");desc.textContent=person.hero?"Protagonista":(person.description||"Personagem conhecido").slice(0,82);card.append(img,name,desc);holder.append(card);});
