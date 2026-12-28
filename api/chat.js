@@ -90,9 +90,39 @@ export default async function handler(req, res) {
             ? "Limite do OpenRouter atingido. Aguarde e tente novamente."
             : "O OpenRouter não conseguiu processar a jogada. Tente novamente.");
     }
-    const content = payload?.choices?.[0]?.message?.content;
-    if (typeof content !== "string" || !content.trim()) {
-      return reject(res, 502, "O modelo não retornou texto. Tente novamente.");
+    const choice = payload?.choices?.[0];
+    const message = choice?.message || {};
+    const rawContent = message.content;
+    // OpenRouter normalmente retorna texto como string, mas alguns modelos
+    // retornam blocos multimodais/estruturados em um array.
+    let content = "";
+    if (typeof rawContent === "string") {
+      content = rawContent;
+    } else if (Array.isArray(rawContent)) {
+      content = rawContent
+        .filter(part => part && (part.type === "text" || typeof part.text === "string"))
+        .map(part => typeof part === "string" ? part : (part.text || ""))
+        .join("\\n");
+    } else if (typeof message.output_text === "string") {
+      content = message.output_text;
+    }
+
+    if (!content.trim()) {
+      const finishReason = choice?.finish_reason || "desconhecido";
+      console.warn("OpenRouter returned no text:", JSON.stringify({
+        model: payload?.model || process.env.OPENROUTER_MODEL || "openrouter/auto",
+        finishReason,
+        hasChoices: Array.isArray(payload?.choices) && payload.choices.length > 0,
+        messageKeys: Object.keys(message),
+        hasRefusal: Boolean(message.refusal)
+      }));
+      if (typeof message.refusal === "string" && message.refusal.trim()) {
+        return reject(res, 502, "O modelo recusou esta resposta. Reformule a ação e tente novamente.");
+      }
+      if (finishReason === "length") {
+        return reject(res, 502, "A resposta da IA foi interrompida pelo limite de tokens. Tente novamente.");
+      }
+      return reject(res, 502, "O provedor retornou uma resposta vazia. Tente novamente em instantes.");
     }
     return res.status(200).json({
       choices: [{ message: { role: "assistant", content: content.trim() } }],
