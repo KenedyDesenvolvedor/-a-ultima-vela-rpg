@@ -67,7 +67,7 @@ export default async function handler(req, res) {
         "Authorization": `Bearer ${apiKey}`,
         "Content-Type": "application/json",
         "HTTP-Referer": "https://a-ultima-vela-rpg-site.vercel.app/",
-        "X-OpenRouter-Title": "A Última Vela — RPG Infinito"
+        "X-OpenRouter-Title": "A Ultima Vela - RPG Infinito"
       },
       body: JSON.stringify({
         model: process.env.OPENROUTER_MODEL || "openrouter/auto",
