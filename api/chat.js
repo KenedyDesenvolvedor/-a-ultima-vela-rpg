@@ -93,13 +93,13 @@ export default async function handler(req, res) {
     const firstChoice = payload?.choices?.[0];
     const firstMessage = firstChoice?.message || {};
     const firstText = typeof firstMessage.content === "string" ? firstMessage.content.trim() : "";
-    if (upstream.ok && firstChoice?.finish_reason === "length" && !firstText && model !== "openai/gpt-4o-mini") {
-      console.warn("Model exhausted tokens without text; retrying with fallback.", {
+    if (upstream.ok && !firstText && model !== (process.env.OPENROUTER_FALLBACK_MODEL || "openai/gpt-4o-mini")) {
+      console.warn("Primary model returned no text; retrying with fallback.", {
         model: payload?.model || model,
         completionTokens: payload?.usage?.completion_tokens ?? null,
         reasoningTokens: payload?.usage?.completion_tokens_details?.reasoning_tokens ?? null
       });
-      upstream = await request("openai/gpt-4o-mini", undefined, 3000);
+      upstream = await request(process.env.OPENROUTER_FALLBACK_MODEL || "openai/gpt-4o-mini", undefined, 3200);
       payload = await upstream.json().catch(() => ({}));
     }
     if (!upstream.ok) {
