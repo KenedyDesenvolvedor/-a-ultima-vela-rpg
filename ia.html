@@ -186,7 +186,7 @@ function fitMessagesForApi(messages){
  const safe=(Array.isArray(messages)?messages:[]).map(m=>({role:m.role,content:String(m.content||"")}));
  // O servidor aceita no máximo 18 mil caracteres por mensagem e 42 mil no total.
  // Mantemos uma margem para o JSON e para futuras mudanças no prompt.
- for(const m of safe)if(m.content.length>15000)m.content=m.content.slice(-15000);
+ for(const m of safe)if(m.content.length>15000)m.content=m.role==="system"?m.content.slice(0,15000):m.content.slice(-15000);
  let total=safe.reduce((n,m)=>n+m.content.length,0);
  while(total>38000){
   const removable=safe.findIndex((m,i)=>i>0&&i<safe.length-1&&m.role!=="system");
