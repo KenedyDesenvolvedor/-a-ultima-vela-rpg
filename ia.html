@@ -182,11 +182,33 @@ function updateVisuals(sceneText){
 }
 
 function redraw(){ $("log").replaceChildren();for(const item of log.slice(-80))addLine(item.text,item.cls);setStatus(); }
+function fitMessagesForApi(messages){
+ const safe=(Array.isArray(messages)?messages:[]).map(m=>({role:m.role,content:String(m.content||"")}));
+ // O servidor aceita no máximo 18 mil caracteres por mensagem e 42 mil no total.
+ // Mantemos uma margem para o JSON e para futuras mudanças no prompt.
+ for(const m of safe)if(m.content.length>15000)m.content=m.content.slice(-15000);
+ let total=safe.reduce((n,m)=>n+m.content.length,0);
+ while(total>38000){
+  const removable=safe.findIndex((m,i)=>i>0&&i<safe.length-1&&m.role!=="system");
+  if(removable<0)break;
+  total-=safe[removable].content.length;
+  safe.splice(removable,1);
+ }
+ if(total>38000){
+  const last=safe[safe.length-1];
+  const system=safe.find(m=>m.role==="system");
+  if(system){const allowed=Math.max(5000,38000-(total-system.content.length));system.content=system.content.slice(0,allowed);}
+  total=safe.reduce((n,m)=>n+m.content.length,0);
+  if(total>38000&&last)last.content=last.content.slice(-Math.max(1000,38000-(total-last.content.length)));
+ }
+ return safe;
+}
 async function callAI(messages,options={}){
+ const safeMessages=fitMessagesForApi(messages);
  const response=await fetch("/api/chat",{
   method:"POST",
   headers:{"Content-Type":"application/json"},
-  body:JSON.stringify({messages,temperature:options.temperature??0.82,max_tokens:options.max_tokens??2200})
+  body:JSON.stringify({messages:safeMessages,temperature:options.temperature??0.82,max_tokens:options.max_tokens??2200})
  });
  let data={};try{data=await response.json();}catch(e){}
  if(!response.ok)throw new Error(data.error||"O serviço de IA está indisponível (HTTP "+response.status+").");
@@ -202,7 +224,14 @@ function makeContext(){
  return "FICHA PERSISTENTE DO MUNDO (cânone; não contradiga):\\nTema: "+clipText(g.theme,100)+"\\nDescrição do mundo: "+clipText(g.world,900)+"\\nProtagonista: "+clipText(g.hero,180)+"\\nRUMO ESCOLHIDO PELO JOGADOR: "+clipText(g.goal||"Livre; descubra os interesses do jogador pelas ações.",900)+"\\nResumo consolidado: "+clipText(g.summary,1600)+"\\nFatos confirmados: "+compactList(g.facts,28,180).join(" | ")+"\\nInventário: "+compactList(g.inventory,24,100).join(", ")+"\\nMissões e objetivos: "+compactList(g.quests,20,180).join(" | ")+"\\nNPCs e relações: "+JSON.stringify(compactNpcList(g.npcs,12))+"\\nLugares conhecidos: "+compactList(g.places,18,120).join(" | ")+"\\nÚltima cena: "+clipText(g.lastScene,1200)+"\\nTurno atual: "+g.turn+"\\nHistórico recente: "+JSON.stringify(recent)+"\\nA história é aberta e não tem limite de duração nem final automático.";
 }
 function estimateContextSize(){return BASE_RULES.length+makeContext().length+JSON.stringify(game?.history||[]).length;}
-async function compactBeforeRetry(g){const ok=await updateMemory(g);if(ok){g.history=(Array.isArray(g.history)?g.history:[]).slice(-8);g.lastScene=clipText(g.lastScene,1200);save();}return ok;}
+async function compactBeforeRetry(g){
+ const ok=await updateMemory(g);
+ // Mesmo se o arquivista falhar, reduzimos apenas o diálogo transitório.
+ g.history=(Array.isArray(g.history)?g.history:[]).slice(-4).map(m=>({role:m.role,content:clipText(m.content,1200)}));
+ g.lastScene=clipText(g.lastScene,900);
+ save();
+ return ok;
+}
 async function askMaster(action){
  if(busy||!game||game.ended)return;
  busy=true;$("enviar").disabled=true;const g=game;const userLine={text:"Você: "+action,cls:"eu"};log.push(userLine);addLine(userLine.text,"eu");setStatus("O mestre está pensando...");
@@ -211,7 +240,7 @@ async function askMaster(action){
   const buildMessages=()=>[{role:"system",content:BASE_RULES+"\\n\\n"+makeContext()+"\\n\\nPROTOCOLO DESTA SESSÃO: reconheça automaticamente referências culturais e entenda o efeito pretendido. Resolva primeiro a ação escrita, descreva efeito e consequência com clareza e preserve a agência do protagonista. Não adicione personagens, universos ou crossovers que o jogador não pediu. Não force participações especiais nem transforme toda referência em crossover. Diferencie personagem canônico de personagem original inspirado, e nunca atribua falas ou decisões ao protagonista."},...g.history.slice(-8),{role:"user",content:"Estilo desta jogada: "+(MODE_GUIDE[g.mode]||MODE_GUIDE.livre)+". Ritmo: "+g.pace+". Resolva exatamente a intenção desta ação, incluindo qualquer referência cultural ou habilidade citada: "+action}];
   let answer;
   try{answer=await callAI(buildMessages(),{temperature:.78,max_tokens:2400});}
-  catch(firstError){const msg=String(firstError.message||firstError).toLowerCase();if(!/context|token|too large|maximum length|request too long|prompt.*long|413/.test(msg))throw firstError;await compactBeforeRetry(g);answer=await callAI(buildMessages(),{temperature:.78,max_tokens:2000});}
+  catch(firstError){const msg=String(firstError.message||firstError).toLowerCase();if(!/context|contexto|demais|token|too large|maximum length|request too long|prompt.*long|413|18 mil|42 mil/.test(msg))throw firstError;await compactBeforeRetry(g);answer=await callAI(buildMessages(),{temperature:.78,max_tokens:2000});}
   g.turn++;g.lastScene=answer;g.history.push({role:"user",content:action},{role:"assistant",content:answer});g.history=g.history.slice(-12);updateVisuals(answer);addLine(answer,"mestre");
   if(g.turn%3===0){if(await updateMemory(g))g.history=g.history.slice(-8);updateVisuals(answer);}
   save();setStatus("Aventura salva automaticamente.");
