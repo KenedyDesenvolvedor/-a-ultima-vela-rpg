@@ -14,6 +14,7 @@
 <form id="form"><textarea id="acao" rows="2" maxlength="1200" placeholder="Descreva sua ação, fale com alguém ou faça uma pergunta ao mestre..." required></textarea><button id="enviar">Enviar ação</button></form>
 <p class="hint">A IA é processada com segurança pelo servidor. Sua aventura continua salva neste dispositivo e pode ser exportada a qualquer momento.</p>
 </section><footer class="footer">A aventura continua enquanto você quiser.</footer>
+<script src="engine.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 let game=null,log=[],busy=false;
@@ -75,7 +76,7 @@ REGRAS DE JOGABILIDADE:
 24. CONTINUIDADE DE ESTADO: após cada turno importante, atualize posição, condição física, recursos, inventário, equipamento, efeitos temporários, tempo decorrido, objetivos e relações. Só registre como obtido, concluído ou aprendido aquilo que realmente aconteceu na narrativa.
 25. RITMO ADAPTATIVO: alterne exploração, interação, tensão, descanso e conflito conforme as escolhas do jogador. Não introduza combate, perseguição ou reviravolta em toda resposta. Respeite o estilo e o ritmo escolhidos para a sessão.`;
 function freshGame(theme,world,hero,goal){
- return {theme,world,hero,goal:goal||"",mode:"livre",pace:"equilibrado",turn:0,created:new Date().toISOString(),summary:"A aventura acabou de começar.",facts:[],inventory:[],quests:[],npcs:[],places:[],lastScene:"",ended:false,history:[]};
+ return {theme,world,hero,goal:goal||"",mode:"livre",pace:"equilibrado",turn:0,created:new Date().toISOString(),summary:"A aventura acabou de começar.",facts:[],inventory:[],quests:[],npcs:[],places:[],lastScene:"",ended:false,history:[],engineState:{version:"2.0.0",worldTick:0,lastIntent:"unknown",openThreads:[],recentEvents:[]}};
 }
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({game,log}));}catch(e){setStatus("Não foi possível salvar. O armazenamento do navegador pode estar cheio.");}}
 function setStatus(extra=""){const g=game;if(!g){ $("status").textContent=extra;return;} $("status").textContent=(g.theme+" · "+(g.hero||"Protagonista livre")+" · Dia/turno "+g.turn+" · Aventura em andamento. "+extra);}
@@ -221,7 +222,7 @@ function compactList(values,maxItems=20,maxChars=180){return (Array.isArray(valu
 function compactNpcList(values,maxItems=12){return (Array.isArray(values)?values:[]).slice(-maxItems).map(n=>{if(typeof n==="string")return clipText(n,220);if(!n||typeof n!=="object")return "";return {name:clipText(n.name||n.nome,70),appearance:clipText(n.appearance||n.aparencia,150),role:clipText(n.role,90),personality:clipText(n.personality||n.personalidade,120),relation:clipText(n.relation,90),last_seen:clipText(n.last_seen,100)};}).filter(Boolean);}
 function makeContext(){
  const g=game;const recent=(Array.isArray(g.history)?g.history:[]).slice(-8).map(m=>({role:m.role,content:clipText(m.content,1800)}));
- return "FICHA PERSISTENTE DO MUNDO (cânone; não contradiga):\\nTema: "+clipText(g.theme,100)+"\\nDescrição do mundo: "+clipText(g.world,900)+"\\nProtagonista: "+clipText(g.hero,180)+"\\nRUMO ESCOLHIDO PELO JOGADOR: "+clipText(g.goal||"Livre; descubra os interesses do jogador pelas ações.",900)+"\\nResumo consolidado: "+clipText(g.summary,1600)+"\\nFatos confirmados: "+compactList(g.facts,28,180).join(" | ")+"\\nInventário: "+compactList(g.inventory,24,100).join(", ")+"\\nMissões e objetivos: "+compactList(g.quests,20,180).join(" | ")+"\\nNPCs e relações: "+JSON.stringify(compactNpcList(g.npcs,12))+"\\nLugares conhecidos: "+compactList(g.places,18,120).join(" | ")+"\\nÚltima cena: "+clipText(g.lastScene,1200)+"\\nTurno atual: "+g.turn+"\\nHistórico recente: "+JSON.stringify(recent)+"\\nA história é aberta e não tem limite de duração nem final automático.";
+ return "FICHA PERSISTENTE DO MUNDO (cânone; não contradiga):\\nMotor: "+JSON.stringify(window.ALVEngine?.memoryBrief(g)||{})+"\\nTema: "+clipText(g.theme,100)+"\\nDescrição do mundo: "+clipText(g.world,900)+"\\nProtagonista: "+clipText(g.hero,180)+"\\nRUMO ESCOLHIDO PELO JOGADOR: "+clipText(g.goal||"Livre; descubra os interesses do jogador pelas ações.",900)+"\\nResumo consolidado: "+clipText(g.summary,1600)+"\\nFatos confirmados: "+compactList(g.facts,28,180).join(" | ")+"\\nInventário: "+compactList(g.inventory,24,100).join(", ")+"\\nMissões e objetivos: "+compactList(g.quests,20,180).join(" | ")+"\\nNPCs e relações: "+JSON.stringify(compactNpcList(g.npcs,12))+"\\nLugares conhecidos: "+compactList(g.places,18,120).join(" | ")+"\\nÚltima cena: "+clipText(g.lastScene,1200)+"\\nTurno atual: "+g.turn+"\\nHistórico recente: "+JSON.stringify(recent)+"\\nA história é aberta e não tem limite de duração nem final automático.";
 }
 function estimateContextSize(){return BASE_RULES.length+makeContext().length+JSON.stringify(game?.history||[]).length;}
 async function compactBeforeRetry(g){
@@ -237,11 +238,12 @@ async function askMaster(action){
  busy=true;$("enviar").disabled=true;const g=game;const userLine={text:"Você: "+action,cls:"eu"};log.push(userLine);addLine(userLine.text,"eu");setStatus("O mestre está pensando...");
  try{
   if(estimateContextSize()>24000||g.history.length>12)await compactBeforeRetry(g);
-  const buildMessages=()=>[{role:"system",content:BASE_RULES+"\\n\\n"+makeContext()+"\\n\\nPROTOCOLO DESTA SESSÃO: reconheça automaticamente referências culturais e entenda o efeito pretendido. Resolva primeiro a ação escrita, descreva efeito e consequência com clareza e preserve a agência do protagonista. Não adicione personagens, universos ou crossovers que o jogador não pediu. Não force participações especiais nem transforme toda referência em crossover. Diferencie personagem canônico de personagem original inspirado, e nunca atribua falas ou decisões ao protagonista."},...g.history.slice(-8),{role:"user",content:"Estilo desta jogada: "+(MODE_GUIDE[g.mode]||MODE_GUIDE.livre)+". Ritmo: "+g.pace+". Resolva exatamente a intenção desta ação, incluindo qualquer referência cultural ou habilidade citada: "+action}];
+  const turnPlan=window.ALVEngine?.planTurn(g,action);
+  const buildMessages=()=>[{role:"system",content:BASE_RULES+"\\n\\n"+makeContext()+"\\n\\n"+(turnPlan?window.ALVEngine.directorBrief(turnPlan,g):"DIRETOR: resolva a ação com coerência e preserve a agência do protagonista.")+"\\n\\nPROTOCOLO DESTA SESSÃO: reconheça referências culturais automaticamente. Não adicione personagens, universos ou crossovers que o jogador não pediu. Diferencie tentativa de resultado e nunca atribua falas ou decisões ao protagonista."},...g.history.slice(-8),{role:"user",content:"Estilo desta jogada: "+(MODE_GUIDE[g.mode]||MODE_GUIDE.livre)+". Ritmo: "+g.pace+". Resolva exatamente a intenção desta ação: "+action}];
   let answer;
   try{answer=await callAI(buildMessages(),{temperature:.78,max_tokens:2400});}
   catch(firstError){const msg=String(firstError.message||firstError).toLowerCase();if(!/context|contexto|demais|token|too large|maximum length|request too long|prompt.*long|413|18 mil|42 mil/.test(msg))throw firstError;await compactBeforeRetry(g);answer=await callAI(buildMessages(),{temperature:.78,max_tokens:2000});}
-  g.turn++;g.lastScene=answer;g.history.push({role:"user",content:action},{role:"assistant",content:answer});g.history=g.history.slice(-12);updateVisuals(answer);addLine(answer,"mestre");
+  g.turn++;g.lastScene=answer;window.ALVEngine?.commitTurn(g,action,answer);g.history.push({role:"user",content:action},{role:"assistant",content:answer});g.history=g.history.slice(-12);updateVisuals(answer);addLine(answer,"mestre");
   if(g.turn%3===0){if(await updateMemory(g))g.history=g.history.slice(-8);updateVisuals(answer);}
   save();setStatus("Aventura salva automaticamente.");
  }catch(err){setStatus("Falha na IA: "+err.message);log.push({text:"Sistema: "+err.message,cls:"system"});addLine("Sistema: "+err.message,"system");}
