@@ -22,13 +22,13 @@ export default async function handler(req,res){
   body.adultMode?"A campanha pode ter atmosfera adulta e sombria, mas sem nudez explícita ou conteúdo sexual explícito.":"Mantenha conteúdo adequado ao público geral."
  ].join("\\n\\n");
  try{
-  const upstream=await fetch("https://openrouter.ai/api/v1/chat/completions",{method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json","HTTP-Referer":"https://a-ultima-vela-rpg-site.vercel.app/","X-OpenRouter-Title":"A Ultima Vela - Gerador de Cenas"},body:JSON.stringify({model,messages:[{role:"user",content:prompt}],modalities:["image","text"],stream:false}),signal:AbortSignal.timeout(55000)});
+  const upstream=await fetch("https://openrouter.ai/api/v1/images",{method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json","HTTP-Referer":"https://a-ultima-vela-rpg-site.vercel.app/","X-OpenRouter-Title":"A Ultima Vela - Gerador de Cenas"},body:JSON.stringify({model,prompt,aspect_ratio:"16:9",resolution:"1K",response_format:"url"}),signal:AbortSignal.timeout(55000)});
   const payload=await upstream.json().catch(()=>({}));
-  if(!upstream.ok){console.error("Image provider error",upstream.status,payload?.error?.message||"");return reject(res,502,"O modelo de imagem não conseguiu gerar esta cena. Verifique OPENROUTER_IMAGE_MODEL e os créditos do provedor.");}
-  const message=payload?.choices?.[0]?.message||{};
-  let imageUrl=message.images?.[0]?.image_url?.url||message.images?.[0]?.url||"";
-  if(!imageUrl&&Array.isArray(message.content)){const part=message.content.find(p=>p?.type==="image_url"||p?.image_url?.url);imageUrl=part?.image_url?.url||part?.url||"";}
-  if(typeof imageUrl!=="string"||!/^https:\/\/|^data:image\//.test(imageUrl))return reject(res,502,"O modelo respondeu, mas não retornou uma imagem compatível. Tente outro modelo de imagem.");
-  return res.status(200).json({imageUrl,caption:"Ilustração baseada na cena e no contexto recente da aventura.",model:payload.model||model});
+  if(!upstream.ok){console.error("Image provider error",upstream.status,payload?.error?.message||"");return reject(res,502,"O modelo de imagem não conseguiu gerar esta cena. Confira o identificador do modelo, os créditos e o limite da chave no OpenRouter.");}
+  const result=payload?.data?.[0]||{};
+  let imageUrl=result.url||"";
+  if(!imageUrl&&result.b64_json)imageUrl="data:image/png;base64,"+result.b64_json;
+  if(typeof imageUrl!=="string"||!(/^(https:\/\/|data:image\/)/.test(imageUrl)))return reject(res,502,"O provedor respondeu, mas não retornou uma imagem compatível. Confira o modelo escolhido.");
+  return res.status(200).json({imageUrl,caption:"Ilustração baseada na cena e no contexto recente da aventura.",model});
  }catch(error){console.error("Image generation failed",error?.message||error);return reject(res,504,"Tempo limite ao gerar a imagem. Sua aventura continua salva; tente novamente.");}
 }
