@@ -202,3 +202,16 @@ body{max-width:1180px;padding:18px 22px 64px;background:radial-gradient(ellipse 
 .scene-actor:nth-child(3n){animation-duration:2.2s}
 @media(max-width:650px){.scene-actors{padding:0 2% 2px;gap:4px}.scene-actor{width:clamp(44px,13vw,66px)}.scene-actor img{height:clamp(76px,23vw,112px)}.scene-actor.is-hero img{height:clamp(92px,27vw,128px)}.scene-actor span{font-size:8px;max-width:70px}}
 @media(prefers-reduced-motion:reduce){.scene-actor{animation:none}}
+
+
+/* Ações longas, modo maduro e ilustração contextual */
+.mature-toggle{display:flex!important;align-items:center;gap:10px;padding:12px 14px;border:1px solid #8c6548;border-radius:10px;background:#241b18;color:#f0d2ae!important;text-transform:none!important;letter-spacing:0!important}
+.mature-toggle input{width:18px;height:18px;flex:0 0 auto;accent-color:#c58b52}
+#form textarea{min-height:112px;max-height:360px;resize:vertical;white-space:pre-wrap;line-height:1.7}
+.scene-image-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0 8px;padding:12px 14px;border:1px solid #ffffff1a;border-radius:12px;background:#101b24}
+.scene-image-tools button{background:linear-gradient(135deg,#315b56,#203a3d);border-color:#6da69a;color:#e5fff4}
+.scene-image-tools button:disabled{opacity:.55;cursor:wait}
+.generated-scene{margin:12px 0 18px;padding:10px;border:1px solid #78968b66;border-radius:14px;background:#0c151d;box-shadow:0 14px 36px #0006}
+.generated-scene img{display:block;width:100%;max-height:560px;object-fit:contain;border-radius:9px;background:#080d12}
+.generated-scene figcaption{padding:9px 4px 2px;color:#a9c6b7;font-size:12px}
+@media(max-width:650px){.scene-image-tools{align-items:stretch;flex-direction:column}.scene-image-tools button{width:100%}#form textarea{min-height:140px}}
