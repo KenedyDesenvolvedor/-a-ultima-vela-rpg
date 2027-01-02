@@ -215,3 +215,54 @@ body{max-width:1180px;padding:18px 22px 64px;background:radial-gradient(ellipse 
 .generated-scene img{display:block;width:100%;max-height:560px;object-fit:contain;border-radius:9px;background:#080d12}
 .generated-scene figcaption{padding:9px 4px 2px;color:#a9c6b7;font-size:12px}
 @media(max-width:650px){.scene-image-tools{align-items:stretch;flex-direction:column}.scene-image-tools button{width:100%}#form textarea{min-height:140px}}
+
+
+/* A Última Vela 2.1 — direção de arte e hierarquia de jogo */
+:root{--gold:#e8bd70;--mint:#a7d8c2;--surface:#101923;--surface-raised:#17242d;--stroke:#ffffff20}
+body{max-width:1240px;background:radial-gradient(ellipse at 8% 4%,#29483f55,transparent 34%),radial-gradient(ellipse at 92% 16%,#49304b44,transparent 32%),#070b11}
+.topbar{border-color:var(--stroke);box-shadow:0 12px 36px #0005}
+.compact-hero{position:relative;isolation:isolate;overflow:hidden;min-height:260px;border:1px solid #a58b6255;background:linear-gradient(112deg,#172c2df5 0%,#111b29f5 58%,#241c2cf5 100%);box-shadow:0 28px 80px #0008,inset 0 1px #ffffff18}
+.compact-hero:after{content:"";position:absolute;z-index:-1;right:-7%;bottom:-65%;width:58%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#d6a65b22,transparent 68%)}
+.compact-hero .eyebrow{letter-spacing:.2em;color:#c6ddc8}
+.compact-hero h1{max-width:760px;text-wrap:balance;text-shadow:0 5px 28px #0009}
+.setup{border-color:#ffffff20;background:linear-gradient(145deg,#14212beF,#0b131bea);box-shadow:0 22px 60px #0005}
+.setup>.section-title{padding-bottom:12px;border-bottom:1px solid #ffffff17}
+.setup>.section-title h2{font-size:clamp(20px,3vw,26px);color:#f0d9a6}
+.setup label{color:#d9c18e;font-size:11px;letter-spacing:.08em}
+#tema,#estilo,#ritmo,#estilo-imagem{min-height:48px;cursor:pointer}
+#estilo{border-color:#8d7755;background:linear-gradient(120deg,#29251d,#111b23);box-shadow:inset 3px 0 #d7ad68}
+.setup input,.setup select,.setup textarea{box-shadow:inset 0 1px #ffffff08}
+.setup input:hover,.setup select:hover,.setup textarea:hover{border-color:#829b8f}
+.actions{padding-top:8px}
+.actions button{box-shadow:0 6px 18px #0003}
+#status{border-left:3px solid #8bc3a6}
+.world-stage{border-color:#8a9b8766;box-shadow:0 24px 64px #0007}
+.scene-heading{background:linear-gradient(90deg,#0b151e,#15232b)}
+.scene-heading strong{font-size:15px;letter-spacing:.02em}
+.scene-art{position:relative;background-color:#101820}
+.party-panel{border-top:1px solid #ffffff12}
+.party-title{letter-spacing:.16em}
+.sprite-card{background:linear-gradient(155deg,#1c2b33,#111b23);border-color:#ffffff22;transition:transform .2s,border-color .2s,background .2s}
+.sprite-card:hover{transform:translateY(-3px);border-color:#d6b477;background:#263039}
+.sprite-card.is-hero{background:linear-gradient(155deg,#3a3020,#1b211f);border-color:#c49a5d}
+#log{border-color:#ffffff22;background:linear-gradient(155deg,#111d27,#080f16);box-shadow:inset 0 1px #ffffff08,0 18px 44px #0004}
+#log p{max-width:960px;padding:15px 18px;border-color:#5e8d7b;background:linear-gradient(100deg,#172a29,#14212a);font-size:15px;line-height:1.85}
+#log p.eu{background:linear-gradient(100deg,#30281d,#241e18);border-right-color:#d8ae6a;color:#f6dfb2!important}
+#log p.system{background:#211c1a;border-left-color:#bd8059}
+.scene-image-tools{border-color:#ffffff20;background:linear-gradient(110deg,#15232b,#101820)}
+.scene-image-tools label{margin:0;color:#d7c18e}
+.generated-scene{border-color:#9cbb9e66;background:#0d171d}
+#form{border-color:#ffffff24;background:linear-gradient(120deg,#101a22,#0a1118)}
+#form textarea{min-height:120px}
+#form button{min-width:156px;letter-spacing:.02em}
+button:active{transform:translateY(0) scale(.985)}
+a,button,input,select,textarea{transition:background-color .18s,border-color .18s,box-shadow .18s,transform .18s}
+@media(max-width:680px){
+ .compact-hero{min-height:unset}
+ .setup>.section-title h2{font-size:20px}
+ .actions{grid-template-columns:1fr 1fr}
+ .scene-heading strong{font-size:13px}
+ #log p{font-size:14px;line-height:1.75;padding:12px 13px}
+ #form button{min-width:0}
+}
+@media(prefers-reduced-motion:reduce){.sprite-card,.scene-actor{transition:none;animation:none}}
