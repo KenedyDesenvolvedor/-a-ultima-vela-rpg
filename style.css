@@ -692,3 +692,12 @@ body:before{
 .scene-actor:not(.is-hero):hover{filter:drop-shadow(0 0 9px #f0cf8b)}
 .scene-actor.is-selected{filter:drop-shadow(0 0 12px #f5d18b)}
 @media(max-width:600px){.scene-hotspots{left:7px;right:7px;bottom:7px;gap:5px}.scene-hotspot{padding:7px 9px;font-size:10px}.hotspot-label{font-size:8px}}
+
+
+/* 2.6 — registro persistente de estados do mundo */
+.world-state-panel{margin-top:18px;padding-top:4px}
+.world-state-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;margin-top:12px}
+.world-state-item{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:11px 12px;border:1px solid #8d9a8250;border-radius:10px;background:linear-gradient(145deg,#172720,#111c22)}
+.world-state-item strong{color:#e4d4ad;font-size:12px}
+.world-state-value{padding:4px 8px;border:1px solid #a6c5a04a;border-radius:20px;background:#1c392b;color:#bfe0bd;font-size:10px;font-weight:800}
+.world-state-item small{grid-column:1/-1;color:#9caea4;font-size:11px;line-height:1.5}
