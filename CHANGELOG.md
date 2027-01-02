@@ -1,4 +1,4 @@
-# CHANGELOG
+# CHANGELOG\n\n## 2027-01-02 — Camada de interação com o mundo 2.4\n\n- Adicionado painel de ações rápidas para observar arredores, examinar cenas, procurar caminhos, verificar condição e revisar objetivos.\n- Adicionada área de inventário conhecido com atalhos para tentar usar itens registrados na campanha.\n- Os atalhos enviam intenções ao mestre de IA e não substituem a entrada de texto livre.\n- O painel é reconstruído a partir dos dados existentes da campanha; nenhum save ou inventário é apagado.\n
 
 ## 2027-01-02 — Evolução de contexto, ações e narrativa 2.2
 
