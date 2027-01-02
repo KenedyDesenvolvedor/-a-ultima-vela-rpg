@@ -666,3 +666,29 @@ body:before{
 .inventory-item{min-height:37px;padding:8px 12px;border-color:#9a80544d;background:#1b2428;color:#e9d8b4}
 @media(max-width:850px){.interaction-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.interaction-head{align-items:flex-start;flex-direction:column}.interaction-actions{grid-template-columns:1fr 1fr}.interaction-actions button{min-height:43px;padding:9px 7px;font-size:11px}}
+
+
+/* 2.5 — elementos clicáveis dentro da cena */
+.scene-art{position:relative;isolation:isolate}
+.scene-hotspots{
+ position:absolute;z-index:4;left:14px;right:14px;bottom:13px;
+ display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;
+}
+.scene-hotspots[hidden]{display:none}
+.hotspot-label{
+ padding:7px 9px;border:1px solid #ffffff25;border-radius:8px;
+ background:#081018d9;color:#c5d7c9;font-size:9px;font-weight:800;
+ letter-spacing:.12em;backdrop-filter:blur(8px)
+}
+.scene-hotspot{
+ padding:8px 12px;border:1px solid #d9b47788;border-radius:9px;
+ background:linear-gradient(145deg,#172b2beF,#0b1418f2);
+ color:#f3dfb8;font-size:11px;font-weight:750;cursor:pointer;
+ box-shadow:0 5px 15px #0008;backdrop-filter:blur(8px);
+ transition:transform .16s,border-color .16s,background .16s;
+}
+.scene-hotspot:hover{transform:translateY(-2px);border-color:#ffe0a0;background:#304038}
+.scene-actor{cursor:pointer;pointer-events:auto}
+.scene-actor:not(.is-hero):hover{filter:drop-shadow(0 0 9px #f0cf8b)}
+.scene-actor.is-selected{filter:drop-shadow(0 0 12px #f5d18b)}
+@media(max-width:600px){.scene-hotspots{left:7px;right:7px;bottom:7px;gap:5px}.scene-hotspot{padding:7px 9px;font-size:10px}.hotspot-label{font-size:8px}}
