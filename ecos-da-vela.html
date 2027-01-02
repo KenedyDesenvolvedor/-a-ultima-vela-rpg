@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1015"><meta name="description" content="Ecos da Vela — duelo de cartas tático no universo de A Última Vela.">
+<title>Ecos da Vela — A Última Vela</title><link rel="stylesheet" href="ecos-da-vela.css">
+</head>
+<body>
+<header class="bar"><a class="brand" href="ecos-da-vela.html">✦ ECOS DA VELA</a><div class="bar-right"><span id="record">Vitórias: 0</span><a href="index.html">Voltar ao RPG</a></div></header>
+<main>
+<section class="intro">
+<div class="kicker">UM JOGO DE CARTAS NO UNIVERSO DE A ÚLTIMA VELA</div>
+<h1>O destino também<br><em>se joga na mesa.</em></h1>
+<p>Reúna aliados, domine relíquias e enfrente as criaturas que atravessam a escuridão. Cada carta é um fragmento de uma história maior.</p>
+<div class="intro-actions"><button id="start" class="gold">Iniciar duelo</button><button id="rules" class="ghost">Como jogar</button></div>
+</section>
+<section class="arena" aria-label="Mesa de jogo">
+<div class="combat-top">
+<div class="fighter enemy">
+<div class="portrait enemy-portrait" id="enemyIcon">☠</div>
+<div class="fighter-info"><span class="eyebrow">AMEAÇA</span><h2 id="enemyName">Sentinela das Cinzas</h2><div class="health"><i id="enemyHealth"></i></div><small id="enemyHp">30 / 30</small><p class="intent" id="intent">A Sentinela observa...</p></div>
+</div>
+<div class="round-info"><span class="eyebrow">RODADA</span><strong id="round">—</strong><span id="phase">Prepare-se</span></div>
+<div class="fighter hero">
+<div class="portrait hero-portrait">♜</div>
+<div class="fighter-info"><span class="eyebrow">PORTADOR DA CHAMA</span><h2>Viajante</h2><div class="health"><i id="playerHealth"></i></div><small id="playerHp">50 / 50</small><p class="intent" id="playerStatus">Sua jornada começa aqui.</p></div>
+</div>
+</div>
+<div class="table-divider"><span>✧</span><span id="battleMessage">Escolha iniciar o duelo.</span><span>✧</span></div>
+<div class="relic-row"><span class="eyebrow">RELÍQUIAS ATIVAS</span><div id="relics" class="relics"><span class="muted">Nenhuma relíquia</span></div></div>
+<div class="hand-head"><div><span class="eyebrow">SUA MÃO</span><h2>Cartas disponíveis</h2></div><div class="energy"><span>✦</span><strong id="energy">0 / 3</strong><small>ÉTER</small></div></div>
+<div id="hand" class="hand"><div class="empty">Suas cartas aparecerão aqui quando o duelo começar.</div></div>
+<div class="turn-actions"><button id="endTurn" class="gold" disabled>Encerrar turno ↗</button><button id="inspectDeck" class="ghost">Ver grimório</button><span id="drawInfo">5 cartas por rodada</span></div>
+</section>
+<section class="lower-grid">
+<article class="panel"><div class="panel-title"><span class="eyebrow">CRÔNICAS DA BATALHA</span><h2>Registro</h2></div><div id="log" class="log"><p>O silêncio aguarda o primeiro movimento.</p></div></article>
+<article class="panel"><div class="panel-title"><span class="eyebrow">SUA COLEÇÃO</span><h2>Grimório</h2></div><div class="collection-stats"><div><strong id="wins">0</strong><small>Vitórias</small></div><div><strong id="cardsOwned">8</strong><small>Cartas</small></div><div><strong id="shards">0</strong><small>Fragmentos</small></div></div><p class="muted">Vença duelos para receber fragmentos e desbloquear cartas. Seu progresso fica salvo neste dispositivo.</p><button id="collection" class="ghost full">Abrir coleção</button></article>
+</section>
+</main>
+<dialog id="modal"><div class="modal-head"><div><span class="eyebrow">ECOS DA VELA</span><h2 id="modalTitle">Como jogar</h2></div><button id="closeModal" class="close" aria-label="Fechar">×</button></div><div id="modalBody" class="modal-body"></div></dialog>
+<footer>ECOS DA VELA · Uma experiência independente · A Última Vela</footer>
+<script src="ecos-da-vela.js"></script>
+</body></html>
