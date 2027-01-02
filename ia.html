@@ -238,13 +238,13 @@ function wireInteractionActions(){
  document.querySelectorAll("[data-world-action]").forEach(button=>button.addEventListener("click",()=>{if(busy||!game)return;askMaster(button.dataset.worldAction);}));
 }
 const SCENE_OBJECTS=[
- ["porta",/\\bporta(?:s)?\\b/i],["janela",/\\bjanela(?:s)?\\b/i],["baú",/\\bba[uú]s?\\b/i],
- ["mesa",/\\bmesa(?:s)?\\b/i],["altar",/\\baltar(?:es)?\\b/i],["livro",/\\blivro(?:s)?\\b/i],
- ["documento",/\\b(?:carta|documento|pergaminho)s?\\b/i],["fogueira",/\\bfogueira(?:s)?\\b/i],
- ["escada",/\\bes cada(?:s)?\\b/i],["passagem",/\\bpassagem(?:s)?\\b/i],["baixa parede",/\\bmuro(?:s)?\\b/i],
- ["fonte",/\\bfonte(?:s)?\\b/i],["estátua",/\\best[aá]tua(?:s)?\\b/i],["armário",/\\barm[aá]rio(?:s)?\\b/i],
- ["cofre",/\\bcofre(?:s)?\\b/i],["máquina",/\\bm[aá]quina(?:s)?\\b/i],["veículo",/\\b(?:carro|moto|ve[ií]culo|nave)s?\\b/i],
- ["corpo",/\\bcorpo(?:s)?\\b/i],["rastro",/\\b(?:rastro|pegada)s?\\b/i],["vegetação",/\\b(?:arbusto|[aá]rvore|planta)s?\\b/i]
+ ["porta",/\bporta(?:s)?\b/i],["janela",/\bjanela(?:s)?\b/i],["baú",/\bba[uú]s?\b/i],
+ ["mesa",/\bmesa(?:s)?\b/i],["altar",/\baltar(?:es)?\b/i],["livro",/\blivro(?:s)?\b/i],
+ ["documento",/\b(?:carta|documento|pergaminho)s?\b/i],["fogueira",/\bfogueira(?:s)?\b/i],
+ ["escada",/\bes cada(?:s)?\b/i],["passagem",/\bpassagem(?:s)?\b/i],["baixa parede",/\bmuro(?:s)?\b/i],
+ ["fonte",/\bfonte(?:s)?\b/i],["estátua",/\best[aá]tua(?:s)?\b/i],["armário",/\barm[aá]rio(?:s)?\b/i],
+ ["cofre",/\bcofre(?:s)?\b/i],["máquina",/\bm[aá]quina(?:s)?\b/i],["veículo",/\b(?:carro|moto|ve[ií]culo|nave)s?\b/i],
+ ["corpo",/\bcorpo(?:s)?\b/i],["rastro",/\b(?:rastro|pegada)s?\b/i],["vegetação",/\b(?:arbusto|[aá]rvore|planta)s?\b/i]
 ];
 function renderSceneHotspots(sceneText){
  const holder=$("scene-hotspots");if(!holder)return;holder.replaceChildren();
