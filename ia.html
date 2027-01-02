@@ -266,7 +266,8 @@ function updateVisuals(sceneText){
  art.style.backgroundImage="linear-gradient(180deg,rgba(5,10,16,.08),rgba(5,10,16,.48)),url('"+SCENE_IMAGES[kind]+"'),"+fallback;
  art.dataset.mood=sceneMood((sceneText||"")+" "+(game.world||""));
  art.setAttribute("aria-label","Cenário ilustrado: "+SCENE_NAMES[kind]);
- const people=[{name:game.hero||"Protagonista",description:game.hero||"Aventureiro",hero:true},...(game.npcs||[]).slice(-7).map(describeCharacter)];\n renderSceneHotspots(sceneText||game.lastScene||game.world);
+ const people=[{name:game.hero||"Protagonista",description:game.hero||"Aventureiro",hero:true},...(game.npcs||[]).slice(-7).map(describeCharacter)];
+ renderSceneHotspots(sceneText||game.lastScene||game.world);
  const holder=$("party-sprites"),stage=$("scene-actors");holder.replaceChildren();stage.replaceChildren();
  people.forEach((person,index)=>{
   const src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(avatarSvg(person.name,person.description));
