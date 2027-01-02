@@ -4,7 +4,7 @@
  */
 (function(global){
  "use strict";
- const VERSION="2.1.0";
+ const VERSION="2.2.0";
  const REF=[
   {keys:["expelliarmus"],name:"Expelliarmus",kind:"desarme",effect:"tentar desarmar o alvo; avaliar linha de visão, alcance, surpresa e resistência"},
   {keys:["lumos","nox"],name:"Lumos/Nox",kind:"luz",effect:"criar ou apagar uma fonte de luz; considerar visibilidade e exposição"},
@@ -85,7 +85,7 @@
    "Consequências persistentes: "+JSON.stringify(e.consequences.slice(-8)),
    "Relógios e mudanças graduais do mundo: "+JSON.stringify(e.worldClocks.slice(-8)),
    "Rumores conhecidos (não confundir com fatos): "+JSON.stringify(e.knownRumors.slice(-8)),
-   "PROTOCOLO: resolva a intenção do jogador antes de mover o mundo. Diferencie tentativa de resultado. Faça NPCs reagirem apenas ao que sabem; eles têm objetivos próprios e podem agir fora de cena quando o tempo justificar. Não simule eventos aleatórios só para criar drama. Em combate, preserve posições e efeitos. Em ações encadeadas, resolva cada etapa na ordem e considere como a primeira altera a segunda. Não controle o protagonista. Se a ação tiver várias interpretações plausíveis, escolha a mais provável pelo contexto e não interrompa sem necessidade."
+   "PROTOCOLO DE AÇÃO: identifique intenção, método, alvo, posição, ferramentas, preparo, tempo e risco. Resolva ações compostas em ordem, atualizando o estado entre etapas. Diferencie tentativa, sucesso parcial e resultado final; mantenha custos proporcionais e causais. Use sentidos e sinais ambientais para comunicar informação acionável, sem inventar detalhes incompatíveis com o cânone. A direção narrativa é uma ênfase, nunca uma restrição.\\nPROTOCOLO: resolva a intenção do jogador antes de mover o mundo. Diferencie tentativa de resultado. Faça NPCs reagirem apenas ao que sabem; eles têm objetivos próprios e podem agir fora de cena quando o tempo justificar. Não simule eventos aleatórios só para criar drama. Em combate, preserve posições e efeitos. Em ações encadeadas, resolva cada etapa na ordem e considere como a primeira altera a segunda. Não controle o protagonista. Se a ação tiver várias interpretações plausíveis, escolha a mais provável pelo contexto e não interrompa sem necessidade."
   ].join("\n");
  }
  function commitTurn(game,action,answer){
