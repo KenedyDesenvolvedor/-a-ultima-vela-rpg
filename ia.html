@@ -10,7 +10,7 @@
 <label for="rumo">Rumo ou objetivo da aventura</label><textarea id="rumo" rows="2" maxlength="900" placeholder="Ex.: explorar o continente, formar uma guilda e descobrir a origem da praga..."></textarea><label for="estilo">Estilo de jogo atual</label><select id="estilo"><option value="livre">Livre — mundo aberto</option><option value="cinematico">Cinematográfico — narrativa e cenas marcantes</option><option value="exploracao">Exploração — descoberta e viagens</option><option value="dialogo">Drama social — diálogos e relações</option><option value="investigacao">Investigação — pistas e dedução</option><option value="combate">Combate tático — risco e posicionamento</option><option value="sobrevivencia">Sobrevivência — recursos e perigos</option><option value="construcao">Construção — criação e administração</option><option value="estrategia">Estratégia — facções e território</option><option value="sandbox">Sandbox — simulação livre do cotidiano</option><option value="misterio">Mistério — segredos e revelações graduais</option></select><label for="ritmo">Ritmo</label><select id="ritmo"><option value="equilibrado">Equilibrado</option><option value="calmo">Calmo e detalhado</option><option value="dinamico">Dinâmico</option><option value="desafiador">Desafiador</option></select><p class="hint">Motor de IA: OpenRouter na nuvem. Não é necessário WebGPU nem baixar modelos no aparelho.</p>
 <div class="actions"><button id="novo" class="primary">Criar nova aventura</button><button id="voltar">Continuar aventura salva</button><button id="exportar">Exportar aventura</button><button id="importar">Importar aventura</button><input id="arquivo" type="file" accept=".json,application/json" hidden><button id="parar">Encerrar por agora</button></div>
 <p id="status" class="game-status">Configure sua aventura e comece. O progresso é salvo neste dispositivo.</p>
-<section id="world-stage" class="world-stage" data-scene="fantasy" aria-label="Cena atual da aventura"><div class="scene-heading"><span id="scene-kicker">CENA ATUAL</span><strong id="scene-title">O mundo aguarda</strong></div><div class="scene-art" id="scene-art" role="group" aria-label="Cenário da aventura com personagens presentes"><div class="scene-actors" id="scene-actors" aria-label="Personagens na cena"></div></div><div class="party-panel"><div class="party-title">PERSONAGENS PRESENTES</div><div id="party-sprites" class="party-sprites"><p class="hint">Os personagens aparecerão aqui conforme forem conhecidos.</p></div></div></section>
+<section id="world-stage" class="world-stage" data-scene="fantasy" aria-label="Cena atual da aventura"><div class="scene-heading"><span id="scene-kicker">CENA ATUAL</span><strong id="scene-title">O mundo aguarda</strong></div><div class="scene-art" id="scene-art" role="group" aria-label="Cenário da aventura com personagens presentes"><div class="scene-actors" id="scene-actors" aria-label="Personagens na cena"></div><div id="scene-hotspots" class="scene-hotspots" aria-label="Elementos interativos identificados na cena"></div></div><div class="party-panel"><div class="party-title">PERSONAGENS PRESENTES</div><div id="party-sprites" class="party-sprites"><p class="hint">Os personagens aparecerão aqui conforme forem conhecidos.</p></div></div></section>
 <section id="interaction-panel" class="interaction-panel" aria-label="Painel de interação com o mundo">
  <div class="interaction-head"><div><span class="interaction-kicker">AÇÕES RÁPIDAS</span><h2>Interagir com o mundo</h2></div><span class="interaction-note">Atalhos opcionais — texto livre continua disponível</span></div>
  <div class="interaction-actions">
@@ -237,6 +237,24 @@ function renderInteractionPanel(){
 function wireInteractionActions(){
  document.querySelectorAll("[data-world-action]").forEach(button=>button.addEventListener("click",()=>{if(busy||!game)return;askMaster(button.dataset.worldAction);}));
 }
+const SCENE_OBJECTS=[
+ ["porta",/\\bporta(?:s)?\\b/i],["janela",/\\bjanela(?:s)?\\b/i],["baú",/\\bba[uú]s?\\b/i],
+ ["mesa",/\\bmesa(?:s)?\\b/i],["altar",/\\baltar(?:es)?\\b/i],["livro",/\\blivro(?:s)?\\b/i],
+ ["documento",/\\b(?:carta|documento|pergaminho)s?\\b/i],["fogueira",/\\bfogueira(?:s)?\\b/i],
+ ["escada",/\\bes cada(?:s)?\\b/i],["passagem",/\\bpassagem(?:s)?\\b/i],["baixa parede",/\\bmuro(?:s)?\\b/i],
+ ["fonte",/\\bfonte(?:s)?\\b/i],["estátua",/\\best[aá]tua(?:s)?\\b/i],["armário",/\\barm[aá]rio(?:s)?\\b/i],
+ ["cofre",/\\bcofre(?:s)?\\b/i],["máquina",/\\bm[aá]quina(?:s)?\\b/i],["veículo",/\\b(?:carro|moto|ve[ií]culo|nave)s?\\b/i],
+ ["corpo",/\\bcorpo(?:s)?\\b/i],["rastro",/\\b(?:rastro|pegada)s?\\b/i],["vegetação",/\\b(?:arbusto|[aá]rvore|planta)s?\\b/i]
+];
+function renderSceneHotspots(sceneText){
+ const holder=$("scene-hotspots");if(!holder)return;holder.replaceChildren();
+ const text=String(sceneText||"")+" "+String(game?.world||"");
+ const found=SCENE_OBJECTS.filter(([,pattern])=>pattern.test(text)).slice(0,8);
+ if(!found.length){holder.hidden=true;return;}
+ holder.hidden=false;
+ const label=document.createElement("span");label.className="hotspot-label";label.textContent="ELEMENTOS MENCIONADOS";holder.append(label);
+ found.forEach(([name])=>{const button=document.createElement("button");button.type="button";button.className="scene-hotspot";button.textContent=name;button.addEventListener("click",()=>{if(busy||!game)return;askMaster("Quero me aproximar e interagir diretamente com "+name+" que foi mencionado na cena. Descreva o que consigo perceber e permita que eu escolha como agir.");});holder.append(button);});
+}
 function updateVisuals(sceneText){
  if(!game)return;
  const kind=sceneKind((sceneText||"")+" "+(game.lastScene||""));
@@ -248,7 +266,7 @@ function updateVisuals(sceneText){
  art.style.backgroundImage="linear-gradient(180deg,rgba(5,10,16,.08),rgba(5,10,16,.48)),url('"+SCENE_IMAGES[kind]+"'),"+fallback;
  art.dataset.mood=sceneMood((sceneText||"")+" "+(game.world||""));
  art.setAttribute("aria-label","Cenário ilustrado: "+SCENE_NAMES[kind]);
- const people=[{name:game.hero||"Protagonista",description:game.hero||"Aventureiro",hero:true},...(game.npcs||[]).slice(-7).map(describeCharacter)];
+ const people=[{name:game.hero||"Protagonista",description:game.hero||"Aventureiro",hero:true},...(game.npcs||[]).slice(-7).map(describeCharacter)];\n renderSceneHotspots(sceneText||game.lastScene||game.world);
  const holder=$("party-sprites"),stage=$("scene-actors");holder.replaceChildren();stage.replaceChildren();
  people.forEach((person,index)=>{
   const src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(avatarSvg(person.name,person.description));
@@ -265,7 +283,7 @@ function updateVisuals(sceneText){
   const figure=document.createElement("img");figure.src=src;figure.alt="";
   const tag=document.createElement("span");tag.textContent=person.name;
   actor.append(figure,tag);
-  actor.addEventListener("click",()=>{stage.querySelectorAll(".scene-actor").forEach(el=>el.classList.remove("is-selected"));actor.classList.add("is-selected");setStatus(person.name+" — "+(person.description|| (person.hero?"Seu personagem":"Personagem presente")));});
+  actor.addEventListener("click",()=>{stage.querySelectorAll(".scene-actor").forEach(el=>el.classList.remove("is-selected"));actor.classList.add("is-selected");if(person.hero){setStatus("Este é seu protagonista. Escolha uma ação no campo de texto.");return;}if(!busy)askMaster("Quero me aproximar de "+person.name+" e interagir com essa pessoa. Considere o que já sabemos sobre ela, sua posição e o contexto atual; não decida minhas falas.");});
   stage.append(actor);
  });
 }
