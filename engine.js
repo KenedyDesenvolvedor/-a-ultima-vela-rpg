@@ -99,8 +99,12 @@
   e.consequences=e.consequences.slice(-24);
   if(/\b(boato|rumor|dizem que|ouvi dizer|há quem diga)\b/i.test(outcomeText))e.knownRumors.push({tick:e.worldTick,text:clamp(outcomeText,220),verified:false});
   e.knownRumors=e.knownRumors.slice(-20);
-  for(const npc of (Array.isArray(game.npcs)?game.npcs:[]).slice(-12)){const name=typeof npc==="string"?npc:(npc?.name||npc?.nome);if(!name||!new RegExp(String(name).replace(/[.*+?^${}()|[\]\\]/g,"\\  e.recentEvents=e.recentEvents.slice(-10);
-  // Existing save fields remain authoritative; this is an additive, compact simulation ledger."),"i").test(outcomeText))continue;e.npcMemories.push({name:clamp(name,60),tick:e.worldTick,detail:clamp(outcomeText,220)});}
+  const normalizedOutcome=norm(outcomeText);
+  for(const npc of (Array.isArray(game.npcs)?game.npcs:[]).slice(-12)){
+   const name=typeof npc==="string"?npc:(npc?.name||npc?.nome);
+   if(!name||!normalizedOutcome.includes(norm(name)))continue;
+   e.npcMemories.push({name:clamp(name,60),tick:e.worldTick,detail:clamp(outcomeText,220)});
+  }
   e.npcMemories=e.npcMemories.slice(-40);
   // Existing save fields remain authoritative; this is an additive, compact simulation ledger.
   return e;
