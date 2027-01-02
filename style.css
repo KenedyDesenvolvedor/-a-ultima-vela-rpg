@@ -639,3 +639,30 @@ body:before{
  html{scroll-behavior:auto}
  *,*:before,*:after{animation:none!important;transition:none!important}
 }
+
+
+/* 2.4 — camada de interação com o mundo */
+.interaction-panel{
+ margin:20px 0;padding:clamp(15px,2.5vw,23px);
+ border:1px solid #c7ad7650;border-radius:18px;
+ background:linear-gradient(145deg,#14232aee,#0c151dee);
+ box-shadow:0 18px 42px #0005,inset 0 1px #ffffff0c;
+}
+.interaction-head,.interaction-subhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.interaction-kicker{color:#a9d8c2;font-size:9px;font-weight:800;letter-spacing:.16em}
+.interaction-head h2{margin:5px 0 0;color:#f0d9a6;font-size:clamp(17px,2vw,21px)}
+.interaction-note,.interaction-subhead span{color:#93a39d;font-size:11px}
+.interaction-actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:17px 0 20px}
+.interaction-actions button,.inventory-item{
+ min-height:44px;padding:10px 12px;border:1px solid #536b68;border-radius:10px;
+ background:linear-gradient(145deg,#1b3030,#111d25);color:#dce9df;
+ font-size:12px;font-weight:700;text-align:center;cursor:pointer;
+ transition:transform .18s,border-color .18s,background .18s;
+}
+.interaction-actions button:hover,.inventory-item:hover{transform:translateY(-2px);border-color:#d9b477;background:linear-gradient(145deg,#263b35,#17232a)}
+.interaction-subhead{padding-top:15px;border-top:1px solid #ffffff16}
+.interaction-subhead h3{margin:0;color:#d9c18e;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.quick-inventory{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.inventory-item{min-height:37px;padding:8px 12px;border-color:#9a80544d;background:#1b2428;color:#e9d8b4}
+@media(max-width:850px){.interaction-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.interaction-head{align-items:flex-start;flex-direction:column}.interaction-actions{grid-template-columns:1fr 1fr}.interaction-actions button{min-height:43px;padding:9px 7px;font-size:11px}}
