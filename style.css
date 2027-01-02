@@ -448,3 +448,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  html{scroll-behavior:auto}
  *,*:before,*:after{animation:none!important;transition:none!important}
 }
+
+
+/* 2.2 — seletor de rumo narrativo */
+.turn-direction-label{display:block;margin:4px 0 0;color:#e3c78f;font-size:10px;font-weight:800;letter-spacing:.13em}
+#direcao-turno{width:100%;min-height:48px;padding:12px 14px;border:1px solid #9d8054;border-radius:10px;background:linear-gradient(145deg,#1d282b,#0d151c);color:#f2e5c8;font:inherit;cursor:pointer}
+#direcao-turno:focus{outline:0;border-color:#e4c58b;box-shadow:0 0 0 3px #d9b47722}
+#form{display:flex;flex-direction:column}
+#form button{min-height:48px}
+@media(min-width:760px){#direcao-turno{max-width:100%}}
