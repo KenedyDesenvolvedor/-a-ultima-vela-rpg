@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## 2027-01-02 — Evolução de contexto, ações e narrativa 2.2
+
+- Adicionado seletor de rumo por etapa: objetivo, exploração, investigação, relações, conflito, preparação, construção, surpresa ou fluxo natural.
+- A direção escolhida é salva na campanha e orienta a IA sem restringir ações livres.
+- Ampliada a biblioteca de temas com fantasia sombria, alta fantasia, wuxia, steampunk, faroeste, piratas, mitologia, drama escolar sobrenatural, suspense policial, distopia, horror cósmico e aventura leve.
+- Incluídas diretrizes narrativas específicas por tema.
+- Reforçada a descrição sensorial contextual: visão, audição, olfato, tato e paladar quando pertinente.
+- Melhorada a resolução de ações compostas, intenção, método, alvo, preparo, custos e consequências.
+- Expandido o classificador local de intenções para ações sociais, investigação sensorial, movimento, tarefas cotidianas e magia.
+- Compatibilidade aditiva: saves anteriores recebem rumo natural por padrão; dados existentes permanecem preservados.
+
 ## 2027-01-02 — Evolução narrativa e visual 2.1
 
 - Ampliados os estilos de jogo: cinematográfico, sandbox e mistério, além dos focos anteriores.
